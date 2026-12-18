@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARMI production game</title>
+  <!-- ฟอนต์ Retro 16-bit + ภาษาไทย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0e0e11;
+      --bg-panel: #191920;
+      --bg-card: #1f1f29;
+      --accent-red: #e62e3d;
+      --accent-red-dark: #9c1a25;
+      --accent-gold: #ffd166;
+      --accent-green: #06d6a0;
+      --text-main: #f4f4f6;
+      --text-muted: #9e9eb0;
+      --border-pixel: #3b3b4f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      font-family: 'Kanit', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* ===== Header ===== */
+    header {
+      position: relative;
+      text-align: center;
+      padding: 40px 20px 28px;
+      border-bottom: 4px solid var(--accent-red);
+      background: linear-gradient(180deg, #1a0b0e 0%, var(--bg-dark) 100%);
+    }
+
+    .admin-btn-wrap {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-tiny {
+      font-family: 'Kanit', sans-serif;
+      font-size: 12px;
+      padding: 5px 10px;
+      background: #23232e;
+      color: var(--text-muted);
+      border: 2px solid var(--border-pixel);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-tiny:hover { color: #fff; border-color: var(--accent-red); }
+    .btn-tiny.active { background: var(--accent-red); color: #fff; border-color: #fff; }
+
+    .logo-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(18px, 4vw, 32px);
+      color: #fff;
+      text-shadow: 4px 4px 0 var(--accent-red), 6px 6px 0 #000;
+      letter-spacing: 2px;
+      line-height: 1.5;
+    }
+
+    .logo-sub {
+      margin-top: 10px;
+      color: var(--accent-gold);
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    /* ===== Intro Box ===== */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .intro-box {
+      background: var(--bg-panel);
+      border: 3px solid var(--border-pixel);
+      box-shadow: 6px 6px 0 #000;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      line-height: 1.7;
+      font-size: 15px;
+      color: #e0e0ea;
+    }
+    .intro-box strong { color: var(--accent-gold); }
+
+    /* ===== Filter Bar ===== */
+    .section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      color: var(--accent-red);
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    /* ===== Game Grid ===== */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 3px solid var(--border-pixel);
+      box-shadow: 5px 5px 0 #000;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .game-card:hover {
+      transform: translate(-3px, -3px);
+      border-color: var(--accent-red);
+      box-shadow: 8px 8px 0 var(--accent-red-dark);
+    }
+
+    .card-cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #101016;
+      overflow: hidden;
+      border-bottom: 3px solid var(--border-pixel);
+    }
+    .card-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border: 2px solid #000;
+      text-transform: uppercase;
+    }
+    .status-ready { background: var(--accent-green); color: #000; }
+    .status-dev { background: var(--accent-gold); color: #000; }
+
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; color: #fff; }
+    .card-version { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .price-tag {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--accent-gold);
+    }
+    .card-click-hint { font-size: 12px; color: var(--accent-red); }
+
+    /* ===== Buttons ===== */
+    .btn-pixel {
+      font-family: 'Kanit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border: 2px solid #fff;
+      background: var(--accent-red);
+      color: #fff;
+      box-shadow: 3px 3px 0 #000;
+      cursor: pointer;
+    }
+    .btn-pixel:hover { background: #ff3b4c; }
+    .btn-pixel.secondary { background: #2c2c3a; border-color: var(--border-pixel); }
+    .btn-pixel.green { background: #05a87e; }
+
+    /* ===== Modal / Popup ===== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 4px solid var(--border-pixel);
+      box-shadow: 8px 8px 0 #000;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      position: relative;
+    }
+    .modal-box.small { max-width: 400px; }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--accent-red);
+      color: #fff;
+      border: 2px solid #000;
+      width: 30px;
+      height: 30px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      color: var(--accent-gold);
+      margin-bottom: 16px;
+      padding-right: 36px;
+      line-height: 1.5;
+    }
+
+    /* ===== Detail View ===== */
+    .detail-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .detail-gallery { grid-template-columns: 1fr; }
+    }
+    .detail-gallery img {
+      width: 100%;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      border: 2px solid var(--border-pixel);
+      background: #000;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .spec-item {
+      background: #121218;
+      border: 2px solid var(--border-pixel);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .spec-label { color: var(--text-muted); font-size: 11px; display: block; margin-bottom: 3px; }
+    .risk-box {
+      background: #2b1418;
+      border: 2px solid var(--accent-red);
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-top: 12px;
+      color: #ffb8bf;
+    }
+
+    /* ===== Forms ===== */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; color: var(--accent-gold); margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      background: #0f0f14;
+      border: 2px solid var(--border-pixel);
+      color: #fff;
+      font-family: 'Kanit', sans-serif;
+      font-size: 14px;
+    }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 550px) { .form-row { grid-template-columns: 1fr; } }
+
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #0f0f14;
+      padding: 8px 10px;
+      border: 2px solid var(--border-pixel);
+    }
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .admin-toolbar {
+      display: none;
+      background: #1d1215;
+      border: 2px dashed var(--accent-red);
+      padding: 12px;
+      margin-bottom: 20px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .admin-toolbar.show { display: flex; }
+
+    .card-admin-actions {
+      display: none;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-pixel);
+    }
+    body.is-admin .card-admin-actions { display: flex; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Header ===== -->
+  <header>
+    <div class="admin-btn-wrap">
+      <button id="loginToggleBtn" class="btn-tiny" onclick="openLoginModal()">Login</button>
+    </div>
+    <h1 class="logo-title">ARMI<br>production game</h1>
+    <p class="logo-sub">[ 16-BIT AI-CRAFTED INDIE GAMES ]</p>
+  </header>
+
+  <div class="container">
+    <!-- แนะนำตัวตรงไปตรงมา -->
+    <div class="intro-box">
+      ผมเป็นคนที่ไม่ได้เก่งโปรแกรมอะไรมาก เกมที่สร้างมาเกิดจากความร่วมมือของ AI หลายๆ ตัวทั้ง <strong>ChatGPT, Gemini และ Claude</strong> ในการสร้างสรรค์ผลงานต่างๆ และมี<strong>ทีมเพื่อนที่มีมากมายถึง 1 คน</strong> ในการช่วยคิดและขัดเกลาเกมให้ออกมาดีที่สุด<br>
+      เว็บนี้เปิดมาเพื่อนำเสนอเกมเหล่านั้นให้ได้ลองเล่นกัน อาจจะมีทั้ง<strong>ฟรี</strong>และ<strong>เสียเงินเล็กน้อย</strong>เพื่อการสนับสนุนผู้สร้างครับ (เพราะค่าเอไอแพงมากก!)
+    </div>
+
+    <!-- แถบเครื่องมือแอดมิน (โชว์หลัง Login) -->
+    <div id="adminToolbar" class="admin-toolbar">
+      <span>โหมดผู้ดูแลระบบ (ARMI Admin)</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-pixel green" onclick="openAddGameModal()">+ เพิ่มเกมใหม่</button>
+        <button class="btn-pixel secondary" onclick="logout()">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- รายการเกม -->
+    <div class="section-bar">
+      <h2 class="section-title">> GAME CATALOG</h2>
+    </div>
+    <div id="gameGrid" class="game-grid"></div>
+  </div>
+
+  <!-- ===== Popup: Login ===== -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal-box small">
+      <button class="modal-close" onclick="closeModal('loginModal')">X</button>
+      <div class="modal-title">ADMIN LOGIN</div>
+      <div class="form-group">
+        <label>รหัสผ่านแอดมิน</label>
+        <input type="password" id="adminPassInput" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <p style="font-size:12px; color:#9e9eb0; margin-bottom:12px;">
+        (ค่าเริ่มต้นทดสอบ: <code>armi1998</code> — แก้ในโค้ดได้เลย)
+      </p>
+      <button class="btn-pixel" style="width:100%;" onclick="doLogin()">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+
+  <!-- ===== Popup: ดูรายละเอียดเกม (สำหรับคนชม) ===== -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('detailModal')">X</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- ===== Popup: เพิ่ม/แก้ไขเกม (สำหรับแอดมิน) ===== -->
+  <div id="gameFormModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('gameFormModal')">X</button>
+      <div id="gameFormTitle" class="modal-title">+ เพิ่มเกมใหม่</div>
+      <form id="gameForm" onsubmit="saveGame(event)">
+        <input type="hidden" id="editGameId">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>ชื่อเกม</label>
+            <input type="text" id="fName" required placeholder="เช่น Outland Retro Quest">
+          </div>
+          <div class="form-group">
+            <label>เวอร์ชัน</label>
+            <input type="text" id="fVersion" placeholder="เช่น v1.0.2">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>สถานะการพัฒนา</label>
+            <select id="fStatus">
+              <option value="ready">มีตัวเกมแล้ว</option>
+              <option value="dev">กำลังพัฒนา</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>สถานะราคา</label>
+            <input type="text" id="fPrice" required placeholder="เช่น ฟรี หรือ ซัพพอร์ต 49 บาท">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>แพลตฟอร์ม (เลือกได้หลายอัน)</label>
+          <div class="checkbox-group" id="fPlatforms">
+            <label><input type="checkbox" value="PC"> PC</label>
+            <label><input type="checkbox" value="Android"> Android</label>
+            <label><input type="checkbox" value="Web"> Web</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>สูตร AI ที่ใช้สร้าง</label>
+          <input type="text" id="fAI" placeholder="เช่น โค้ด: Gemini/Claude, ภาพ/ไอเดีย: ChatGPT">
+        </div>
+
+        <div class="form-group">
+          <label>ลิงก์รูปปกเกม (วางลิงก์แชร์ Google Drive ได้เลย)</label>
+          <input type="text" id="fCover" placeholder="https://drive.google.com/file/d/.../view">
+        </div>
+
+        <div class="form-group">
+          <label>ลิงก์รูป Gameplay (วางลิงก์ Google Drive ได้)</label>
+          <input type="text" id="fGameplay" placeholder="https://drive.google.com/file/d/.../view">
+        </div>
+
+        <div class="form-group">
+          <label>แนวทางเกม / คำอธิบายเกม</label>
+          <textarea id="fDesc" placeholder="เล่าแนวเกม ระบบเด่น หรือเบื้องหลังการทำ"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>หมายเหตุความเสี่ยง</label>
+          <input type="text" id="fRisk" placeholder="เช่น ไฟล์ APK ยังไม่ได้ลง Play Store อาจต้องกดอนุญาตติดตั้งเอง">
+        </div>
+
+        <div class="form-group">
+          <label>ลิงก์ดาวน์โหลด / เล่น / ซัพพอร์ต (ถ้ามี)</label>
+          <input type="text" id="fLink" placeholder="เช่น ลิงก์ itch.io หรือ Google Drive">
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" class="btn-pixel secondary" onclick="closeModal('gameFormModal')">ยกเลิก</button>
+          <button type="submit" class="btn-pixel green">บันทึกข้อมูลเกม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ====== ตั้งค่ารหัสผ่านแอดมิน (เปลี่ยนตรงนี้ได้) ======
+    const ADMIN_PASSWORD = "armi1998";
+    const STORAGE_KEY = "armi_games_catalog_v1";
+
+    // ข้อมูลตัวอย่างเริ่มต้น
+    const defaultGames = [
+      {
+        id: "sample-1",
+        name: "ตัวอย่างเกม RPG ทดลอง",
+        version: "v0.3 Alpha",
+        status: "dev",
+        price: "ฟรี",
+        platforms: ["PC", "Web"],
+        ai: "โค้ด: Gemini/Claude, ภาพ/ไอเดีย: ChatGPT",
+        cover: "https://via.placeholder.com/640x400/191920/ffd166?text=ARMI+GAME+COVER",
+        gameplay: "https://via.placeholder.com/640x400/101016/e62e3d?text=GAMEPLAY+PREVIEW",
+        desc: "เกมตัวอย่างสำหรับทดสอบหน้าเว็บ ARMI production game คุณสามารถ Login มุมขวาบนเพื่อแก้ไขหรือเพิ่มเกมจริงได้ทันที",
+        risk: "ยังอยู่ในช่วงทดสอบ อาจมีบั๊กบางฉาก",
+        link: ""
+      }
+    ];
+
+    let games = loadGames();
+    let isAdmin = false;
+
+    function loadGames() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [...defaultGames];
+    }
+
+    function persistGames() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+    }
+
+    // แปลงลิงก์ Google Drive เป็นลิงก์รูปตรง
+    function formatDriveImg(url) {
+      if (!url) return "https://via.placeholder.com/640x400/191920/9e9eb0?text=NO+IMAGE";
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}`;
+      }
+      return url;
+    }
+
+    function renderGames() {
+      const grid = document.getElementById("gameGrid");
+      grid.innerHTML = games.map(g => `
+        <div class="game-card" onclick="openDetailModal('${g.id}')">
+          <div class="card-cover-wrap">
+            <img src="${formatDriveImg(g.cover)}" alt="${g.name}" loading="lazy">
+            <span class="status-badge ${g.status === 'ready' ? 'status-ready' : 'status-dev'}">
+              ${g.status === 'ready' ? 'มีตัวเกมแล้ว' : 'กำลังพัฒนา'}
+            </span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">${g.name}</div>
+              <div class="card-version">${g.version || 'v1.0'} • ${(g.platforms || []).join(' / ') || 'ยังไม่ระบุ'}</div>
+            </div>
+            <div>
+              <div class="card-footer">
+                <span class="price-tag">${g.price}</span>
+                <span class="card-click-hint">ดูรายละเอียด ></span>
+              </div>
+              <div class="card-admin-actions" onclick="event.stopPropagation()">
+                <button class="btn-tiny" onclick="openEditGameModal('${g.id}')">แก้ไข</button>
+                <button class="btn-tiny" onclick="deleteGame('${g.id}')" style="color:#ff6b78;">ลบ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ===== Detail Modal =====
+    function openDetailModal(id) {
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      const html = `
+        <div class="modal-title">${g.name} <span style="font-size:11px; color:#9e9eb0;">${g.version || ''}</span></div>
+        <div class="detail-gallery">
+          <img src="${formatDriveImg(g.cover)}" alt="Cover">
+          <img src="${formatDriveImg(g.gameplay || g.cover)}" alt="Gameplay">
+        </div>
+        <div class="spec-grid">
+          <div class="spec-item"><span class="spec-label">สถานะเกม</span>${g.status === 'ready' ? '🟢 มีตัวเกมแล้ว' : '🟡 กำลังพัฒนา'}</div>
+          <div class="spec-item"><span class="spec-label">ราคา</span><strong style="color:#ffd166;">${g.price}</strong></div>
+          <div class="spec-item"><span class="spec-label">แพลตฟอร์ม</span>${(g.platforms || []).join(', ') || '-'}</div>
+          <div class="spec-item"><span class="spec-label">สูตร AI ที่ใช้</span>${g.ai || '-'}</div>
+        </div>
+        <div style="margin-top:12px; line-height:1.7; font-size:14px;">
+          <strong style="color:#ffd166;">รายละเอียด / แนวทางเกม:</strong><br>
+          ${(g.desc || '-').replace(/\n/g, '<br>')}
+        </div>
+        ${g.risk ? `<div class="risk-box"><strong>หมายเหตุความเสี่ยง:</strong> ${g.risk}</div>` : ''}
+        ${g.link ? `<div style="margin-top:16px;"><a href="${g.link}" target="_blank" class="btn-pixel" style="display:inline-block; text-decoration:none;">ไปที่หน้าเล่น / ดาวน์โหลด / ซัพพอร์ต</a></div>` : ''}
+      `;
+      document.getElementById("detailContent").innerHTML = html;
+      openModal("detailModal");
+    }
+
+    // ===== Admin Auth =====
+    function openLoginModal() {
+      if (isAdmin) return;
+      document.getElementById("adminPassInput").value = "";
+      openModal("loginModal");
+    }
+
+    function doLogin() {
+      const val = document.getElementById("adminPassInput").value;
+      if (val === ADMIN_PASSWORD) {
+        isAdmin = true;
+        document.body.classList.add("is-admin");
+        document.getElementById("adminToolbar").classList.add("show");
+        document.getElementById("loginToggleBtn").textContent = "Admin ON";
+        document.getElementById("loginToggleBtn").classList.add("active");
+        closeModal("loginModal");
+      } else {
+        alert("รหัสผ่านไม่ถูกต้องครับ");
+      }
+    }
+
+    function logout() {
+      isAdmin = false;
+      document.body.classList.remove("is-admin");
+      document.getElementById("adminToolbar").classList.remove("show");
+      document.getElementById("loginToggleBtn").textContent = "Login";
+      document.getElementById("loginToggleBtn").classList.remove("active");
+    }
+
+    // ===== Add / Edit / Delete =====
+    function openAddGameModal() {
+      document.getElementById("gameFormTitle").textContent = "+ เพิ่มเกมใหม่";
+      document.getElementById("gameForm").reset();
+      document.getElementById("editGameId").value = "";
+      openModal("gameFormModal");
+    }
+
+    function openEditGameModal(id) {
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById("gameFormTitle").textContent = "แก้ไขข้อมูลเกม";
+      document.getElementById("editGameId").value = g.id;
+      document.getElementById("fName").value = g.name || "";
+      document.getElementById("fVersion").value = g.version || "";
+      document.getElementById("fStatus").value = g.status || "dev";
+      document.getElementById("fPrice").value = g.price || "";
+      document.getElementById("fAI").value = g.ai || "";
+      document.getElementById("fCover").value = g.cover || "";
+      document.getElementById("fGameplay").value = g.gameplay || "";
+      document.getElementById("fDesc").value = g.desc || "";
+      document.getElementById("fRisk").value = g.risk || "";
+      document.getElementById("fLink").value = g.link || "";
+
+      document.querySelectorAll('#fPlatforms input[type="checkbox"]').forEach(cb => {
+        cb.checked = (g.platforms || []).includes(cb.value);
+      });
+      openModal("gameFormModal");
+    }
+
+    function saveGame(e) {
+      e.preventDefault();
+      const id = document.getElementById("editGameId").value;
+      const platforms = Array.from(document.querySelectorAll('#fPlatforms input:checked')).map(cb => cb.value);
+
+      const gameObj = {
+        id: id || "game-" + Date.now(),
+        name: document.getElementById("fName").value.trim(),
+        version: document.getElementById("fVersion").value.trim(),
+        status: document.getElementById("fStatus").value,
+        price: document.getElementById("fPrice").value.trim(),
+        platforms,
+        ai: document.getElementById("fAI").value.trim(),
+        cover: document.getElementById("fCover").value.trim(),
+        gameplay: document.getElementById("fGameplay").value.trim(),
+        desc: document.getElementById("fDesc").value.trim(),
+        risk: document.getElementById("fRisk").value.trim(),
+        link: document.getElementById("fLink").value.trim()
+      };
+
+      if (id) {
+        const idx = games.findIndex(x => x.id === id);
+        if (idx !== -1) games[idx] = gameObj;
+      } else {
+        games.unshift(gameObj);
+      }
+
+      persistGames();
+      renderGames();
+      closeModal("gameFormModal");
+    }
+
+    function deleteGame(id) {
+      if (!confirm("ต้องการลบเกมนี้ออกจากหน้าเว็บใช่ไหมครับ?")) return;
+      games = games.filter(x => x.id !== id);
+      persistGames();
+      renderGames();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Init
+    renderGames();
+  </script>
+</body>
+</html>
