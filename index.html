@@ -4,45 +4,82 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARMI production game</title>
-  <!-- ฟอนต์ Retro 16-bit + ภาษาไทย -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #0e0e11;
-      --bg-panel: #191920;
-      --bg-card: #1f1f29;
-      --accent-red: #e62e3d;
-      --accent-red-dark: #9c1a25;
+      --bg-dark: #09090d;
+      --bg-panel: #14141c;
+      --bg-card: #1b1b26;
+      --accent-red: #ff2a3c;
       --accent-gold: #ffd166;
       --accent-green: #06d6a0;
-      --text-main: #f4f4f6;
-      --text-muted: #9e9eb0;
-      --border-pixel: #3b3b4f;
+      --accent-cyan: #00f5d4;
+      --text-main: #f5f5f8;
+      --text-muted: #9e9eb3;
+      --border-pixel: #343447;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background-color: var(--bg-dark);
-      background-image:
-        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-      background-size: 24px 24px;
       color: var(--text-main);
       font-family: 'Kanit', sans-serif;
       min-height: 100vh;
-      padding-bottom: 60px;
+      padding-bottom: 70px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ===== RGB Running Background Lines ===== */
+    .rgb-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 42, 60, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 30%, rgba(0, 229, 255, 0.13), transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.14), transparent 40%),
+        var(--bg-dark);
+    }
+
+    .rgb-lines {
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.28;
+      background: repeating-linear-gradient(
+        115deg,
+        transparent 0px,
+        transparent 68px,
+        rgba(255, 42, 60, 0.45) 70px,
+        rgba(255, 209, 102, 0.35) 74px,
+        rgba(0, 245, 212, 0.45) 78px,
+        rgba(139, 92, 246, 0.45) 82px,
+        transparent 84px,
+        transparent 190px
+      );
+      animation: rgbSweep 14s linear infinite;
+    }
+
+    @keyframes rgbSweep {
+      0% { transform: translate3d(-12%, -6%, 0); }
+      50% { transform: translate3d(10%, 6%, 0); }
+      100% { transform: translate3d(-12%, -6%, 0); }
     }
 
     /* ===== Header ===== */
     header {
       position: relative;
       text-align: center;
-      padding: 40px 20px 28px;
-      border-bottom: 4px solid var(--accent-red);
-      background: linear-gradient(180deg, #1a0b0e 0%, var(--bg-dark) 100%);
+      padding: 46px 20px 30px;
+      background: linear-gradient(180deg, rgba(22, 10, 16, 0.92) 0%, rgba(9, 9, 13, 0.72) 100%);
+      border-bottom: 3px solid transparent;
+      border-image: linear-gradient(90deg, #ff2a3c, #ffd166, #00f5d4, #8b5cf6, #ff2a3c) 1;
     }
 
     .admin-btn-wrap {
@@ -51,58 +88,75 @@
       right: 16px;
       display: flex;
       gap: 8px;
-      align-items: center;
+      z-index: 20;
     }
 
     .btn-tiny {
       font-family: 'Kanit', sans-serif;
       font-size: 12px;
-      padding: 5px 10px;
-      background: #23232e;
+      padding: 5px 11px;
+      background: rgba(25, 25, 36, 0.95);
       color: var(--text-muted);
       border: 2px solid var(--border-pixel);
       cursor: pointer;
       transition: 0.15s;
     }
-    .btn-tiny:hover { color: #fff; border-color: var(--accent-red); }
+    .btn-tiny:hover { color: #fff; border-color: var(--accent-cyan); }
     .btn-tiny.active { background: var(--accent-red); color: #fff; border-color: #fff; }
 
     .logo-title {
       font-family: 'Press Start 2P', monospace;
-      font-size: clamp(18px, 4vw, 32px);
+      font-size: clamp(18px, 4vw, 34px);
       color: #fff;
-      text-shadow: 4px 4px 0 var(--accent-red), 6px 6px 0 #000;
+      text-shadow: 0 0 14px rgba(255, 42, 60, 0.75), 4px 4px 0 #000;
       letter-spacing: 2px;
       line-height: 1.5;
     }
 
     .logo-sub {
-      margin-top: 10px;
-      color: var(--accent-gold);
-      font-size: 14px;
-      letter-spacing: 1px;
+      margin-top: 12px;
+      font-size: 13px;
+      letter-spacing: 2px;
+      font-weight: 600;
+      background: linear-gradient(90deg, #ff2a3c, #ffd166, #00f5d4, #a855f7, #ff2a3c);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textRgb 6s linear infinite;
     }
 
-    /* ===== Intro Box ===== */
+    @keyframes textRgb {
+      0% { background-position: 0% center; }
+      100% { background-position: 250% center; }
+    }
+
+    /* ===== Layout ===== */
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 24px 16px;
+      padding: 26px 16px;
     }
 
     .intro-box {
-      background: var(--bg-panel);
-      border: 3px solid var(--border-pixel);
-      box-shadow: 6px 6px 0 #000;
+      position: relative;
+      background: rgba(20, 20, 28, 0.9);
+      border: 2px solid var(--border-pixel);
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.08), 6px 6px 0 #000;
       padding: 18px 22px;
       margin-bottom: 28px;
-      line-height: 1.7;
+      line-height: 1.75;
       font-size: 15px;
-      color: #e0e0ea;
+      backdrop-filter: blur(6px);
+    }
+    .intro-box::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #ff2a3c, #ffd166, #00f5d4);
     }
     .intro-box strong { color: var(--accent-gold); }
 
-    /* ===== Filter Bar ===== */
     .section-bar {
       display: flex;
       justify-content: space-between;
@@ -114,46 +168,46 @@
     .section-title {
       font-family: 'Press Start 2P', monospace;
       font-size: 14px;
-      color: var(--accent-red);
-      text-shadow: 2px 2px 0 #000;
+      color: var(--accent-cyan);
+      text-shadow: 0 0 10px rgba(0, 245, 212, 0.45), 2px 2px 0 #000;
     }
 
-    /* ===== Game Grid ===== */
+    /* ===== Game Cards ===== */
     .game-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 22px;
     }
 
     .game-card {
-      background: var(--bg-card);
-      border: 3px solid var(--border-pixel);
-      box-shadow: 5px 5px 0 #000;
+      position: relative;
+      background: rgba(27, 27, 38, 0.92);
+      border: 2px solid var(--border-pixel);
+      box-shadow: 6px 6px 0 #000;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.12s;
+      transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     .game-card:hover {
-      transform: translate(-3px, -3px);
-      border-color: var(--accent-red);
-      box-shadow: 8px 8px 0 var(--accent-red-dark);
+      transform: translate(-3px, -4px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.25), 8px 8px 0 #000;
     }
 
     .card-cover-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
-      background: #101016;
+      background: #0d0d13;
       overflow: hidden;
-      border-bottom: 3px solid var(--border-pixel);
+      border-bottom: 2px solid var(--border-pixel);
     }
     .card-cover-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      image-rendering: pixelated;
     }
 
     .status-badge {
@@ -161,24 +215,20 @@
       top: 8px;
       left: 8px;
       font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
+      font-weight: 700;
+      padding: 3px 9px;
       border: 2px solid #000;
-      text-transform: uppercase;
     }
     .status-ready { background: var(--accent-green); color: #000; }
     .status-dev { background: var(--accent-gold); color: #000; }
+    .status-both { background: linear-gradient(90deg, var(--accent-green), var(--accent-gold)); color: #000; }
 
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; color: #fff; }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 5px; color: #fff; }
     .card-version { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
     .card-footer { display: flex; justify-content: space-between; align-items: center; }
-    .price-tag {
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--accent-gold);
-    }
-    .card-click-hint { font-size: 12px; color: var(--accent-red); }
+    .price-tag { font-weight: 700; font-size: 14px; color: var(--accent-gold); }
+    .card-click-hint { font-size: 12px; color: var(--accent-cyan); font-weight: 600; }
 
     /* ===== Buttons ===== */
     .btn-pixel {
@@ -192,16 +242,16 @@
       box-shadow: 3px 3px 0 #000;
       cursor: pointer;
     }
-    .btn-pixel:hover { background: #ff3b4c; }
-    .btn-pixel.secondary { background: #2c2c3a; border-color: var(--border-pixel); }
+    .btn-pixel:hover { filter: brightness(1.12); }
+    .btn-pixel.secondary { background: #2a2a3a; border-color: var(--border-pixel); }
     .btn-pixel.green { background: #05a87e; }
 
-    /* ===== Modal / Popup ===== */
+    /* ===== Modals ===== */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       z-index: 1000;
       justify-content: center;
       align-items: center;
@@ -211,16 +261,16 @@
 
     .modal-box {
       background: var(--bg-panel);
-      border: 4px solid var(--border-pixel);
-      box-shadow: 8px 8px 0 #000;
+      border: 3px solid var(--accent-cyan);
+      box-shadow: 0 0 28px rgba(0, 245, 212, 0.18), 8px 8px 0 #000;
       width: 100%;
-      max-width: 720px;
+      max-width: 780px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 22px;
       position: relative;
     }
-    .modal-box.small { max-width: 400px; }
+    .modal-box.small { max-width: 390px; }
 
     .modal-close {
       position: absolute;
@@ -237,30 +287,37 @@
 
     .modal-title {
       font-family: 'Press Start 2P', monospace;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--accent-gold);
       margin-bottom: 16px;
       padding-right: 36px;
       line-height: 1.5;
     }
 
-    /* ===== Detail View ===== */
-    .detail-gallery {
+    /* ===== Detail Gallery (Cover + 3-4 Gameplay) ===== */
+    .detail-main-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border: 2px solid var(--border-pixel);
+      margin-bottom: 10px;
+      background: #0b0b10;
+    }
+    .gameplay-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
-    @media (max-width: 600px) {
-      .detail-gallery { grid-template-columns: 1fr; }
-    }
-    .detail-gallery img {
+    .gameplay-grid img {
       width: 100%;
-      aspect-ratio: 16/10;
+      aspect-ratio: 16 / 10;
       object-fit: cover;
       border: 2px solid var(--border-pixel);
-      background: #000;
+      background: #0b0b10;
+      cursor: pointer;
     }
+    .gameplay-grid img:hover { border-color: var(--accent-gold); }
 
     .spec-grid {
       display: grid;
@@ -269,7 +326,7 @@
       margin: 14px 0;
     }
     .spec-item {
-      background: #121218;
+      background: #0f0f16;
       border: 2px solid var(--border-pixel);
       padding: 10px 12px;
       font-size: 13px;
@@ -281,31 +338,31 @@
       padding: 10px 12px;
       font-size: 13px;
       margin-top: 12px;
-      color: #ffb8bf;
+      color: #ffc2c8;
     }
 
     /* ===== Forms ===== */
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 13px; color: var(--accent-gold); margin-bottom: 4px; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 13px; color: var(--accent-gold); margin-bottom: 5px; }
     .form-group input, .form-group select, .form-group textarea {
       width: 100%;
       padding: 8px 10px;
-      background: #0f0f14;
+      background: #0d0d13;
       border: 2px solid var(--border-pixel);
       color: #fff;
       font-family: 'Kanit', sans-serif;
       font-size: 14px;
     }
-    .form-group textarea { min-height: 80px; resize: vertical; }
+    .form-group textarea { min-height: 82px; resize: vertical; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 550px) { .form-row { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
 
     .checkbox-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      background: #0f0f14;
-      padding: 8px 10px;
+      gap: 12px;
+      background: #0d0d13;
+      padding: 9px 11px;
       border: 2px solid var(--border-pixel);
     }
     .checkbox-group label {
@@ -320,8 +377,8 @@
 
     .admin-toolbar {
       display: none;
-      background: #1d1215;
-      border: 2px dashed var(--accent-red);
+      background: rgba(29, 18, 25, 0.94);
+      border: 2px dashed var(--accent-cyan);
       padding: 12px;
       margin-bottom: 20px;
       justify-content: space-between;
@@ -342,24 +399,23 @@
   </style>
 </head>
 <body>
+  <div class="rgb-bg"></div>
+  <div class="rgb-lines"></div>
 
-  <!-- ===== Header ===== -->
   <header>
     <div class="admin-btn-wrap">
       <button id="loginToggleBtn" class="btn-tiny" onclick="openLoginModal()">Login</button>
     </div>
     <h1 class="logo-title">ARMI<br>production game</h1>
-    <p class="logo-sub">[ 16-BIT AI-CRAFTED INDIE GAMES ]</p>
+    <p class="logo-sub">[ 16-BIT RGB GAMER & AI-CRAFTED INDIE GAMES ]</p>
   </header>
 
   <div class="container">
-    <!-- แนะนำตัวตรงไปตรงมา -->
     <div class="intro-box">
       ผมเป็นคนที่ไม่ได้เก่งโปรแกรมอะไรมาก เกมที่สร้างมาเกิดจากความร่วมมือของ AI หลายๆ ตัวทั้ง <strong>ChatGPT, Gemini และ Claude</strong> ในการสร้างสรรค์ผลงานต่างๆ และมี<strong>ทีมเพื่อนที่มีมากมายถึง 1 คน</strong> ในการช่วยคิดและขัดเกลาเกมให้ออกมาดีที่สุด<br>
       เว็บนี้เปิดมาเพื่อนำเสนอเกมเหล่านั้นให้ได้ลองเล่นกัน อาจจะมีทั้ง<strong>ฟรี</strong>และ<strong>เสียเงินเล็กน้อย</strong>เพื่อการสนับสนุนผู้สร้างครับ (เพราะค่าเอไอแพงมากก!)
     </div>
 
-    <!-- แถบเครื่องมือแอดมิน (โชว์หลัง Login) -->
     <div id="adminToolbar" class="admin-toolbar">
       <span>โหมดผู้ดูแลระบบ (ARMI Admin)</span>
       <div style="display:flex; gap:8px;">
@@ -368,14 +424,13 @@
       </div>
     </div>
 
-    <!-- รายการเกม -->
     <div class="section-bar">
       <h2 class="section-title">> GAME CATALOG</h2>
     </div>
     <div id="gameGrid" class="game-grid"></div>
   </div>
 
-  <!-- ===== Popup: Login ===== -->
+  <!-- Login Modal (ไม่มีการบอกรหัสผ่านบนหน้าเว็บ) -->
   <div id="loginModal" class="modal-backdrop">
     <div class="modal-box small">
       <button class="modal-close" onclick="closeModal('loginModal')">X</button>
@@ -384,14 +439,11 @@
         <label>รหัสผ่านแอดมิน</label>
         <input type="password" id="adminPassInput" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter') doLogin()">
       </div>
-      <p style="font-size:12px; color:#9e9eb0; margin-bottom:12px;">
-        (ค่าเริ่มต้นทดสอบ: <code>armi1998</code> — แก้ในโค้ดได้เลย)
-      </p>
       <button class="btn-pixel" style="width:100%;" onclick="doLogin()">เข้าสู่ระบบ</button>
     </div>
   </div>
 
-  <!-- ===== Popup: ดูรายละเอียดเกม (สำหรับคนชม) ===== -->
+  <!-- Detail Modal -->
   <div id="detailModal" class="modal-backdrop">
     <div class="modal-box">
       <button class="modal-close" onclick="closeModal('detailModal')">X</button>
@@ -399,7 +451,7 @@
     </div>
   </div>
 
-  <!-- ===== Popup: เพิ่ม/แก้ไขเกม (สำหรับแอดมิน) ===== -->
+  <!-- Add / Edit Game Modal -->
   <div id="gameFormModal" class="modal-backdrop">
     <div class="modal-box">
       <button class="modal-close" onclick="closeModal('gameFormModal')">X</button>
@@ -410,11 +462,11 @@
         <div class="form-row">
           <div class="form-group">
             <label>ชื่อเกม</label>
-            <input type="text" id="fName" required placeholder="เช่น Outland Retro Quest">
+            <input type="text" id="fName" required placeholder="เช่น Watashi no kado">
           </div>
           <div class="form-group">
             <label>เวอร์ชัน</label>
-            <input type="text" id="fVersion" placeholder="เช่น v1.0.2">
+            <input type="text" id="fVersion" placeholder="เช่น v2.2">
           </div>
         </div>
 
@@ -424,6 +476,7 @@
             <select id="fStatus">
               <option value="ready">มีตัวเกมแล้ว</option>
               <option value="dev">กำลังพัฒนา</option>
+              <option value="both">มีตัวเกมแล้วและกำลังพัฒนา</option>
             </select>
           </div>
           <div class="form-group">
@@ -442,18 +495,32 @@
         </div>
 
         <div class="form-group">
-          <label>สูตร AI ที่ใช้สร้าง</label>
-          <input type="text" id="fAI" placeholder="เช่น โค้ด: Gemini/Claude, ภาพ/ไอเดีย: ChatGPT">
+          <label>สูตร AI ที่ใช้สร้าง (ติ๊กเลือกได้หลายอัน)</label>
+          <div class="checkbox-group" id="fAiChecks">
+            <label><input type="checkbox" value="ChatGPT"> ChatGPT</label>
+            <label><input type="checkbox" value="Gemini"> Gemini</label>
+            <label><input type="checkbox" value="Claude"> Claude</label>
+            <label><input type="checkbox" value="Midjourney / AI Art"> AI Art</label>
+            <label><input type="checkbox" value="Suno / AI Music"> AI Music</label>
+          </div>
+          <input type="text" id="fAiCustom" style="margin-top:8px;" placeholder="พิมพ์สูตร AI เพิ่มเติมได้ เช่น โค้ด: Claude, ภาพ: Gemini">
         </div>
 
         <div class="form-group">
-          <label>ลิงก์รูปปกเกม (วางลิงก์แชร์ Google Drive ได้เลย)</label>
+          <label>ลิงก์รูปปกเกม (Google Drive)</label>
           <input type="text" id="fCover" placeholder="https://drive.google.com/file/d/.../view">
         </div>
 
         <div class="form-group">
-          <label>ลิงก์รูป Gameplay (วางลิงก์ Google Drive ได้)</label>
-          <input type="text" id="fGameplay" placeholder="https://drive.google.com/file/d/.../view">
+          <label>ลิงก์รูป Gameplay (ใส่ได้ 3-4 รูปจาก Google Drive)</label>
+          <div class="form-row">
+            <input type="text" id="fGp1" placeholder="Gameplay รูปที่ 1">
+            <input type="text" id="fGp2" placeholder="Gameplay รูปที่ 2">
+          </div>
+          <div class="form-row" style="margin-top:8px;">
+            <input type="text" id="fGp3" placeholder="Gameplay รูปที่ 3">
+            <input type="text" id="fGp4" placeholder="Gameplay รูปที่ 4">
+          </div>
         </div>
 
         <div class="form-group">
@@ -467,8 +534,8 @@
         </div>
 
         <div class="form-group">
-          <label>ลิงก์ดาวน์โหลด / เล่น / ซัพพอร์ต (ถ้ามี)</label>
-          <input type="text" id="fLink" placeholder="เช่น ลิงก์ itch.io หรือ Google Drive">
+          <label>ลิงก์ดาวน์โหลด / เล่น / ซัพพอร์ต</label>
+          <input type="text" id="fLink" placeholder="ลิงก์ itch.io, Google Drive หรือช่องทางซัพพอร์ต">
         </div>
 
         <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
@@ -480,24 +547,23 @@
   </div>
 
   <script>
-    // ====== ตั้งค่ารหัสผ่านแอดมิน (เปลี่ยนตรงนี้ได้) ======
-    const ADMIN_PASSWORD = "armi1998";
-    const STORAGE_KEY = "armi_games_catalog_v1";
+    const ADMIN_PASSWORD = "CHANGE_THIS_PASSWORD"; // เปลี่ยนรหัสผ่านของคุณเองก่อนอัปโหลด
+    const STORAGE_KEY = "armi_games_catalog_v2";
 
-    // ข้อมูลตัวอย่างเริ่มต้น
     const defaultGames = [
       {
         id: "sample-1",
-        name: "ตัวอย่างเกม RPG ทดลอง",
-        version: "v0.3 Alpha",
-        status: "dev",
+        name: "Watashi no kado",
+        version: "v2.2",
+        status: "both",
         price: "ฟรี",
-        platforms: ["PC", "Web"],
-        ai: "โค้ด: Gemini/Claude, ภาพ/ไอเดีย: ChatGPT",
-        cover: "https://via.placeholder.com/640x400/191920/ffd166?text=ARMI+GAME+COVER",
-        gameplay: "https://via.placeholder.com/640x400/101016/e62e3d?text=GAMEPLAY+PREVIEW",
-        desc: "เกมตัวอย่างสำหรับทดสอบหน้าเว็บ ARMI production game คุณสามารถ Login มุมขวาบนเพื่อแก้ไขหรือเพิ่มเกมจริงได้ทันที",
-        risk: "ยังอยู่ในช่วงทดสอบ อาจมีบั๊กบางฉาก",
+        platforms: ["Web"],
+        aiChecks: ["ChatGPT", "Gemini", "Claude"],
+        aiCustom: "ขัดเกลาเกมเพลย์และเด็ค",
+        cover: "https://via.placeholder.com/800x480/14141c/00f5d4?text=ARMI+GAME+COVER",
+        gameplays: [],
+        desc: "ตัวอย่างเกมการ์ดที่เปิดให้เล่นแล้ว และยังมีอัปเดตฟีเจอร์ใหม่ต่อเนื่อง",
+        risk: "บางโหมดอาจอยู่ในช่วงปรับสมดุล",
         link: ""
       }
     ];
@@ -514,74 +580,92 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
     }
 
-    // แปลงลิงก์ Google Drive เป็นลิงก์รูปตรง
     function formatDriveImg(url) {
-      if (!url) return "https://via.placeholder.com/640x400/191920/9e9eb0?text=NO+IMAGE";
+      if (!url) return "";
       const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return `https://lh3.googleusercontent.com/d/${match[1]}`;
-      }
-      return url;
+      return match && match[1] ? `https://lh3.googleusercontent.com/d/${match[1]}` : url;
+    }
+
+    function getStatusBadge(status) {
+      if (status === "ready") return { cls: "status-ready", text: "มีตัวเกมแล้ว" };
+      if (status === "both") return { cls: "status-both", text: "มีตัวเกมแล้วและกำลังพัฒนา" };
+      return { cls: "status-dev", text: "กำลังพัฒนา" };
+    }
+
+    function formatAiSummary(g) {
+      const list = [...(g.aiChecks || [])];
+      if (g.aiCustom) list.push(g.aiCustom);
+      return list.join(" + ") || "-";
     }
 
     function renderGames() {
       const grid = document.getElementById("gameGrid");
-      grid.innerHTML = games.map(g => `
-        <div class="game-card" onclick="openDetailModal('${g.id}')">
-          <div class="card-cover-wrap">
-            <img src="${formatDriveImg(g.cover)}" alt="${g.name}" loading="lazy">
-            <span class="status-badge ${g.status === 'ready' ? 'status-ready' : 'status-dev'}">
-              ${g.status === 'ready' ? 'มีตัวเกมแล้ว' : 'กำลังพัฒนา'}
-            </span>
-          </div>
-          <div class="card-body">
-            <div>
-              <div class="card-title">${g.name}</div>
-              <div class="card-version">${g.version || 'v1.0'} • ${(g.platforms || []).join(' / ') || 'ยังไม่ระบุ'}</div>
+      grid.innerHTML = games.map(g => {
+        const badge = getStatusBadge(g.status);
+        const coverSrc = formatDriveImg(g.cover) || "https://via.placeholder.com/800x480/14141c/ff2a3c?text=NO+COVER";
+        return `
+          <div class="game-card" onclick="openDetailModal('${g.id}')">
+            <div class="card-cover-wrap">
+              <img src="${coverSrc}" alt="${g.name}" loading="lazy">
+              <span class="status-badge ${badge.cls}">${badge.text}</span>
             </div>
-            <div>
-              <div class="card-footer">
-                <span class="price-tag">${g.price}</span>
-                <span class="card-click-hint">ดูรายละเอียด ></span>
+            <div class="card-body">
+              <div>
+                <div class="card-title">${g.name}</div>
+                <div class="card-version">${g.version || 'v1.0'} • ${(g.platforms || []).join(' / ') || 'ยังไม่ระบุ'}</div>
               </div>
-              <div class="card-admin-actions" onclick="event.stopPropagation()">
-                <button class="btn-tiny" onclick="openEditGameModal('${g.id}')">แก้ไข</button>
-                <button class="btn-tiny" onclick="deleteGame('${g.id}')" style="color:#ff6b78;">ลบ</button>
+              <div>
+                <div class="card-footer">
+                  <span class="price-tag">${g.price}</span>
+                  <span class="card-click-hint">ดูรายละเอียด ></span>
+                </div>
+                <div class="card-admin-actions" onclick="event.stopPropagation()">
+                  <button class="btn-tiny" onclick="openEditGameModal('${g.id}')">แก้ไข</button>
+                  <button class="btn-tiny" onclick="deleteGame('${g.id}')" style="color:#ff6b78;">ลบ</button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    // ===== Detail Modal =====
     function openDetailModal(id) {
       const g = games.find(x => x.id === id);
       if (!g) return;
-      const html = `
-        <div class="modal-title">${g.name} <span style="font-size:11px; color:#9e9eb0;">${g.version || ''}</span></div>
-        <div class="detail-gallery">
-          <img src="${formatDriveImg(g.cover)}" alt="Cover">
-          <img src="${formatDriveImg(g.gameplay || g.cover)}" alt="Gameplay">
-        </div>
+      const badge = getStatusBadge(g.status);
+      const coverSrc = formatDriveImg(g.cover) || "https://via.placeholder.com/800x480/14141c/ff2a3c?text=NO+COVER";
+      const gpList = (g.gameplays || []).map(formatDriveImg).filter(Boolean);
+
+      const gpHtml = gpList.length
+        ? `<div class="gameplay-grid">${gpList.map((src, i) => `<img src="${src}" alt="Gameplay ${i+1}" onclick="swapCoverPreview('${src}')">`).join("")}</div>`
+        : "";
+
+      document.getElementById("detailContent").innerHTML = `
+        <div class="modal-title">${g.name} <span style="font-size:11px; color:#9e9eb3;">${g.version || ''}</span></div>
+        <img id="detailMainImg" class="detail-main-cover" src="${coverSrc}" alt="Cover">
+        ${gpHtml}
         <div class="spec-grid">
-          <div class="spec-item"><span class="spec-label">สถานะเกม</span>${g.status === 'ready' ? '🟢 มีตัวเกมแล้ว' : '🟡 กำลังพัฒนา'}</div>
+          <div class="spec-item"><span class="spec-label">สถานะเกม</span>${badge.text}</div>
           <div class="spec-item"><span class="spec-label">ราคา</span><strong style="color:#ffd166;">${g.price}</strong></div>
           <div class="spec-item"><span class="spec-label">แพลตฟอร์ม</span>${(g.platforms || []).join(', ') || '-'}</div>
-          <div class="spec-item"><span class="spec-label">สูตร AI ที่ใช้</span>${g.ai || '-'}</div>
+          <div class="spec-item"><span class="spec-label">สูตร AI ที่ใช้</span>${formatAiSummary(g)}</div>
         </div>
-        <div style="margin-top:12px; line-height:1.7; font-size:14px;">
-          <strong style="color:#ffd166;">รายละเอียด / แนวทางเกม:</strong><br>
+        <div style="margin-top:12px; line-height:1.75; font-size:14px;">
+          <strong style="color:#00f5d4;">รายละเอียด / แนวทางเกม:</strong><br>
           ${(g.desc || '-').replace(/\n/g, '<br>')}
         </div>
         ${g.risk ? `<div class="risk-box"><strong>หมายเหตุความเสี่ยง:</strong> ${g.risk}</div>` : ''}
         ${g.link ? `<div style="margin-top:16px;"><a href="${g.link}" target="_blank" class="btn-pixel" style="display:inline-block; text-decoration:none;">ไปที่หน้าเล่น / ดาวน์โหลด / ซัพพอร์ต</a></div>` : ''}
       `;
-      document.getElementById("detailContent").innerHTML = html;
       openModal("detailModal");
     }
 
-    // ===== Admin Auth =====
+    function swapCoverPreview(src) {
+      const img = document.getElementById("detailMainImg");
+      if (img) img.src = src;
+    }
+
     function openLoginModal() {
       if (isAdmin) return;
       document.getElementById("adminPassInput").value = "";
@@ -610,7 +694,6 @@
       document.getElementById("loginToggleBtn").classList.remove("active");
     }
 
-    // ===== Add / Edit / Delete =====
     function openAddGameModal() {
       document.getElementById("gameFormTitle").textContent = "+ เพิ่มเกมใหม่";
       document.getElementById("gameForm").reset();
@@ -627,15 +710,24 @@
       document.getElementById("fVersion").value = g.version || "";
       document.getElementById("fStatus").value = g.status || "dev";
       document.getElementById("fPrice").value = g.price || "";
-      document.getElementById("fAI").value = g.ai || "";
+      document.getElementById("fAiCustom").value = g.aiCustom || "";
       document.getElementById("fCover").value = g.cover || "";
-      document.getElementById("fGameplay").value = g.gameplay || "";
+
+      const gps = g.gameplays || [];
+      document.getElementById("fGp1").value = gps[0] || "";
+      document.getElementById("fGp2").value = gps[1] || "";
+      document.getElementById("fGp3").value = gps[2] || "";
+      document.getElementById("fGp4").value = gps[3] || "";
+
       document.getElementById("fDesc").value = g.desc || "";
       document.getElementById("fRisk").value = g.risk || "";
       document.getElementById("fLink").value = g.link || "";
 
       document.querySelectorAll('#fPlatforms input[type="checkbox"]').forEach(cb => {
         cb.checked = (g.platforms || []).includes(cb.value);
+      });
+      document.querySelectorAll('#fAiChecks input[type="checkbox"]').forEach(cb => {
+        cb.checked = (g.aiChecks || []).includes(cb.value);
       });
       openModal("gameFormModal");
     }
@@ -644,6 +736,13 @@
       e.preventDefault();
       const id = document.getElementById("editGameId").value;
       const platforms = Array.from(document.querySelectorAll('#fPlatforms input:checked')).map(cb => cb.value);
+      const aiChecks = Array.from(document.querySelectorAll('#fAiChecks input:checked')).map(cb => cb.value);
+      const gameplays = [
+        document.getElementById("fGp1").value.trim(),
+        document.getElementById("fGp2").value.trim(),
+        document.getElementById("fGp3").value.trim(),
+        document.getElementById("fGp4").value.trim()
+      ].filter(Boolean);
 
       const gameObj = {
         id: id || "game-" + Date.now(),
@@ -652,9 +751,10 @@
         status: document.getElementById("fStatus").value,
         price: document.getElementById("fPrice").value.trim(),
         platforms,
-        ai: document.getElementById("fAI").value.trim(),
+        aiChecks,
+        aiCustom: document.getElementById("fAiCustom").value.trim(),
         cover: document.getElementById("fCover").value.trim(),
-        gameplay: document.getElementById("fGameplay").value.trim(),
+        gameplays,
         desc: document.getElementById("fDesc").value.trim(),
         risk: document.getElementById("fRisk").value.trim(),
         link: document.getElementById("fLink").value.trim()
@@ -682,7 +782,6 @@
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    // Init
     renderGames();
   </script>
 </body>
