@@ -430,7 +430,7 @@
     <div id="gameGrid" class="game-grid"></div>
   </div>
 
-  <!-- Login Modal (ไม่มีการบอกรหัสผ่านบนหน้าเว็บ) -->
+  <!-- Login Modal (ไม่โชว์คำใบ้รหัสผ่าน) -->
   <div id="loginModal" class="modal-backdrop">
     <div class="modal-box small">
       <button class="modal-close" onclick="closeModal('loginModal')">X</button>
@@ -547,38 +547,12 @@
   </div>
 
   <script>
-    const ADMIN_PASSWORD = "armi1998"; // เปลี่ยนรหัสผ่านของคุณเองก่อนอัปโหลด
-    const STORAGE_KEY = "armi_games_catalog_v2";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzGSm5I4N2WuZdGXjf_iLsQyzYdBHX6YIuB-MfHmA95ZaBRp9kQNlitOaUCSG1UpVPgcQ/exec";
+    const CACHE_KEY = "armi_games_cache_v3";
 
-    const defaultGames = [
-      {
-        id: "sample-1",
-        name: "Watashi no kado",
-        version: "v2.2",
-        status: "both",
-        price: "ฟรี",
-        platforms: ["Web"],
-        aiChecks: ["ChatGPT", "Gemini", "Claude"],
-        aiCustom: "ขัดเกลาเกมเพลย์และเด็ค",
-        cover: "https://via.placeholder.com/800x480/14141c/00f5d4?text=ARMI+GAME+COVER",
-        gameplays: [],
-        desc: "ตัวอย่างเกมการ์ดที่เปิดให้เล่นแล้ว และยังมีอัปเดตฟีเจอร์ใหม่ต่อเนื่อง",
-        risk: "บางโหมดอาจอยู่ในช่วงปรับสมดุล",
-        link: ""
-      }
-    ];
-
-    let games = loadGames();
+    let games = [];
     let isAdmin = false;
-
-    function loadGames() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [...defaultGames];
-    }
-
-    function persistGames() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
-    }
+    let adminPassword = "";
 
     function formatDriveImg(url) {
       if (!url) return "";
@@ -596,6 +570,33 @@
       const list = [...(g.aiChecks || [])];
       if (g.aiCustom) list.push(g.aiCustom);
       return list.join(" + ") || "-";
+    }
+
+    async function fetchGamesFromSheet() {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try {
+          games = JSON.parse(cached);
+          renderGames();
+        } catch (_) {}
+      }
+
+      const res = await fetch(`${GAS_URL}?t=${Date.now()}`);
+      const data = await res.json();
+      if (data.ok) {
+        games = data.games || [];
+        localStorage.setItem(CACHE_KEY, JSON.stringify(games));
+        renderGames();
+      }
+    }
+
+    async function postToSheet(payload) {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
     }
 
     function renderGames() {
@@ -616,7 +617,7 @@
               </div>
               <div>
                 <div class="card-footer">
-                  <span class="price-tag">${g.price}</span>
+                  <span class="price-tag">${g.price || 'ฟรี'}</span>
                   <span class="card-click-hint">ดูรายละเอียด ></span>
                 </div>
                 <div class="card-admin-actions" onclick="event.stopPropagation()">
@@ -647,7 +648,7 @@
         ${gpHtml}
         <div class="spec-grid">
           <div class="spec-item"><span class="spec-label">สถานะเกม</span>${badge.text}</div>
-          <div class="spec-item"><span class="spec-label">ราคา</span><strong style="color:#ffd166;">${g.price}</strong></div>
+          <div class="spec-item"><span class="spec-label">ราคา</span><strong style="color:#ffd166;">${g.price || 'ฟรี'}</strong></div>
           <div class="spec-item"><span class="spec-label">แพลตฟอร์ม</span>${(g.platforms || []).join(', ') || '-'}</div>
           <div class="spec-item"><span class="spec-label">สูตร AI ที่ใช้</span>${formatAiSummary(g)}</div>
         </div>
@@ -656,7 +657,7 @@
           ${(g.desc || '-').replace(/\n/g, '<br>')}
         </div>
         ${g.risk ? `<div class="risk-box"><strong>หมายเหตุความเสี่ยง:</strong> ${g.risk}</div>` : ''}
-        ${g.link ? `<div style="margin-top:16px;"><a href="${g.link}" target="_blank" class="btn-pixel" style="display:inline-block; text-decoration:none;">ไปที่หน้าเล่น / ดาวน์โหลด / ซัพพอร์ต</a></div>` : ''}
+        ${g.link ? `<div style="margin-top:16px;"><a href="${g.link}" target="_blank" class="btn-pixel" style="display:inline-block; text-decoration:none;">ไปที่หน้าเล่น / ดาวน์โหลด</a></div>` : ''}
       `;
       openModal("detailModal");
     }
@@ -672,10 +673,12 @@
       openModal("loginModal");
     }
 
-    function doLogin() {
-      const val = document.getElementById("adminPassInput").value;
-      if (val === ADMIN_PASSWORD) {
+    async function doLogin() {
+      const pass = document.getElementById("adminPassInput").value;
+      const data = await postToSheet({ action: "verify", password: pass });
+      if (data.ok && data.valid) {
         isAdmin = true;
+        adminPassword = pass;
         document.body.classList.add("is-admin");
         document.getElementById("adminToolbar").classList.add("show");
         document.getElementById("loginToggleBtn").textContent = "Admin ON";
@@ -688,6 +691,7 @@
 
     function logout() {
       isAdmin = false;
+      adminPassword = "";
       document.body.classList.remove("is-admin");
       document.getElementById("adminToolbar").classList.remove("show");
       document.getElementById("loginToggleBtn").textContent = "Login";
@@ -709,7 +713,7 @@
       document.getElementById("fName").value = g.name || "";
       document.getElementById("fVersion").value = g.version || "";
       document.getElementById("fStatus").value = g.status || "dev";
-      document.getElementById("fPrice").value = g.price || "";
+      document.getElementById("fPrice").value = g.price || "ฟรี";
       document.getElementById("fAiCustom").value = g.aiCustom || "";
       document.getElementById("fCover").value = g.cover || "";
 
@@ -732,7 +736,7 @@
       openModal("gameFormModal");
     }
 
-    function saveGame(e) {
+    async function saveGame(e) {
       e.preventDefault();
       const id = document.getElementById("editGameId").value;
       const platforms = Array.from(document.querySelectorAll('#fPlatforms input:checked')).map(cb => cb.value);
@@ -742,14 +746,14 @@
         document.getElementById("fGp2").value.trim(),
         document.getElementById("fGp3").value.trim(),
         document.getElementById("fGp4").value.trim()
-      ].filter(Boolean);
+      ].filter(Boolean).slice(0, 4);
 
       const gameObj = {
         id: id || "game-" + Date.now(),
         name: document.getElementById("fName").value.trim(),
         version: document.getElementById("fVersion").value.trim(),
         status: document.getElementById("fStatus").value,
-        price: document.getElementById("fPrice").value.trim(),
+        price: document.getElementById("fPrice").value.trim() || "ฟรี",
         platforms,
         aiChecks,
         aiCustom: document.getElementById("fAiCustom").value.trim(),
@@ -760,29 +764,30 @@
         link: document.getElementById("fLink").value.trim()
       };
 
-      if (id) {
-        const idx = games.findIndex(x => x.id === id);
-        if (idx !== -1) games[idx] = gameObj;
-      } else {
-        games.unshift(gameObj);
+      const res = await postToSheet({ action: "upsert", password: adminPassword, game: gameObj });
+      if (!res.ok) {
+        alert(res.error || "บันทึกไม่สำเร็จครับ");
+        return;
       }
 
-      persistGames();
-      renderGames();
       closeModal("gameFormModal");
+      await fetchGamesFromSheet();
     }
 
-    function deleteGame(id) {
-      if (!confirm("ต้องการลบเกมนี้ออกจากหน้าเว็บใช่ไหมครับ?")) return;
-      games = games.filter(x => x.id !== id);
-      persistGames();
-      renderGames();
+    async function deleteGame(id) {
+      if (!confirm("ต้องการลบเกมนี้ออกจากฐานข้อมูลใช่ไหมครับ?")) return;
+      const res = await postToSheet({ action: "delete", password: adminPassword, id });
+      if (!res.ok) {
+        alert(res.error || "ลบไม่สำเร็จครับ");
+        return;
+      }
+      await fetchGamesFromSheet();
     }
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    renderGames();
+    fetchGamesFromSheet();
   </script>
 </body>
 </html>
