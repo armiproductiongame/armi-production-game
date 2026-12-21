@@ -465,22 +465,41 @@
     async function fetchCatalog() {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
-        try { const d = JSON.parse(cached); games = d.games || []; payments = d.payments || []; renderGames(); } catch (_) {}
+        try {
+          const d = JSON.parse(cached);
+          games = d.games || [];
+          payments = d.payments || [];
+          renderGames();
+        } catch (_) {}
       }
+    
       showLoading("กำลังดึงข้อมูลแคตตาล็อก...");
       try {
         const data = await jsonpCall({});
-        if (data.ok) {
+        if (data && data.ok) {
           games = data.games || [];
           payments = data.payments || [];
           localStorage.setItem(CACHE_KEY, JSON.stringify({ games, payments }));
           renderGames();
           renderAdminPayments();
+        } else {
+          await showPopup((data && data.error) || "ฝั่ง Apps Script คืนค่าไม่สำเร็จครับ", {
+            title: "API ERROR",
+            type: "error"
+          });
         }
-      } catch (_) {
-        if (!games.length) await showPopup("โหลดข้อมูลไม่สำเร็จครับ", { title: "LOAD ERROR", type: "error" });
-      } finally { hideLoading(); }
-      if (currentUser) await refreshUserState();
+      } catch (err) {
+        await showPopup(
+          "เชื่อมต่อ/รอคำตอบจาก Apps Script นานเกินไปครับ (ตรวจว่า Deploy เวอร์ชันล่าสุดและตั้งสิทธิ์ Anyone แล้ว)",
+          { title: "TIMEOUT", type: "error" }
+        );
+      } finally {
+        hideLoading();
+      }
+    
+      if (currentUser) {
+        await refreshUserState();
+      }
     }
 
     function renderGames() {
