@@ -380,7 +380,13 @@
       <div id="alertActions" class="alert-actions"></div>
     </div>
   </div>
-  <div id="loadingBackdrop"><div class="loading-card"><div class="pixel-spinner"></div><div id="loadingText">กำลังโหลด...</div></div></div>
+  <div id="loadingBackdrop">
+    <div class="loading-card">
+      <div class="pixel-spinner"></div>
+      <div id="loadingText" style="margin-bottom:14px;">กำลังโหลด...</div>
+      <button type="button" class="btn-tiny" onclick="hideLoading(); fetchCatalog();">ลองใหม่ / ปิด</button>
+    </div>
+  </div>
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzGSm5I4N2WuZdGXjf_ilsQyzYdBHX6YIuB-MfHmA95ZaBRp9kQNlitOaUCSG1UpVPgcQ/exec";
@@ -425,10 +431,30 @@
       return new Promise((resolve, reject) => {
         const cb = "armi_rpc_" + Date.now() + "_" + Math.floor(Math.random() * 999);
         const s = document.createElement("script");
-        const timer = setTimeout(() => { cleanup(); reject(new Error("TIMEOUT")); }, 15000);
-        function cleanup() { clearTimeout(timer); delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
-        window[cb] = (data) => { cleanup(); resolve(data); };
-        s.onerror = () => { cleanup(); reject(new Error("NETWORK")); };
+        let settled = false;
+        const cleanup = () => {
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (s.parentNode) s.parentNode.removeChild(s);
+        };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error("TIMEOUT"));
+        }, 12000);
+        window[cb] = (data) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(data);
+        };
+        s.onerror = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error("NETWORK"));
+        };
         const q = new URLSearchParams({ ...params, callback: cb, t: Date.now() });
         s.src = `${GAS_URL}?${q.toString()}`;
         document.body.appendChild(s);
@@ -472,7 +498,7 @@
           renderGames();
         } catch (_) {}
       }
-    
+
       showLoading("กำลังดึงข้อมูลแคตตาล็อก...");
       try {
         const data = await jsonpCall({});
@@ -482,23 +508,19 @@
           localStorage.setItem(CACHE_KEY, JSON.stringify({ games, payments }));
           renderGames();
           renderAdminPayments();
-        } else {
-          await showPopup((data && data.error) || "ฝั่ง Apps Script คืนค่าไม่สำเร็จครับ", {
-            title: "API ERROR",
-            type: "error"
-          });
+        } else if (!games.length) {
+          await showPopup((data && data.error) || "โหลดข้อมูลไม่สำเร็จครับ", { title: "LOAD ERROR", type: "error" });
         }
-      } catch (err) {
-        await showPopup(
-          "เชื่อมต่อ/รอคำตอบจาก Apps Script นานเกินไปครับ (ตรวจว่า Deploy เวอร์ชันล่าสุดและตั้งสิทธิ์ Anyone แล้ว)",
-          { title: "TIMEOUT", type: "error" }
-        );
+      } catch (_) {
+        if (!games.length) {
+          await showPopup("เชื่อมต่อฐานข้อมูลไม่ได้หรือหมดเวลาครับ", { title: "TIMEOUT", type: "error" });
+        }
       } finally {
         hideLoading();
       }
-    
+
       if (currentUser) {
-        await refreshUserState();
+        try { await refreshUserState(); } catch (_) {}
       }
     }
 
@@ -574,7 +596,6 @@
       openModal("detailModal");
     }
 
-    // ===== User Auth & Ownership =====
     function updateUserUI() {
       const btn = document.getElementById("userAuthBtn");
       const ordersBtn = document.getElementById("userOrdersBtn");
@@ -600,7 +621,6 @@
       showLoading("กำลังดำเนินการ...");
       try {
         const res = await rpc({ action, username, password });
-        hideLoading();
         if (!res.ok) return showPopup(res.error, { title: "AUTH ERROR", type: "error" });
         currentUser = res.user;
         ownedGameIds = res.ownedGameIds || [];
@@ -610,7 +630,11 @@
         renderGames();
         closeModal("userAuthModal");
         await showPopup(`ยินดีต้อนรับ @${currentUser.username}`, { title: "SUCCESS", type: "success" });
-      } catch (_) { hideLoading(); showPopup("เชื่อมต่อไม่ได้ครับ", { title: "ERROR", type: "error" }); }
+      } catch (_) {
+        showPopup("เชื่อมต่อไม่ได้ครับ", { title: "ERROR", type: "error" });
+      } finally {
+        hideLoading();
+      }
     }
 
     function userLogout() {
@@ -621,10 +645,8 @@
 
     async function refreshUserState() {
       if (!currentUser) return;
-      try {
-        const res = await rpc({ action: "getUserState", userId: currentUser.userId });
-        if (res.ok) { ownedGameIds = res.ownedGameIds || []; myOrders = res.orders || []; renderGames(); }
-      } catch (_) {}
+      const res = await rpc({ action: "getUserState", userId: currentUser.userId });
+      if (res.ok) { ownedGameIds = res.ownedGameIds || []; myOrders = res.orders || []; renderGames(); }
     }
 
     function openMyOrdersModal() {
@@ -673,15 +695,17 @@
           slipUrl: document.getElementById("buySlipUrl").value.trim(),
           note: document.getElementById("buyNote").value.trim()
         });
-        hideLoading();
         if (!res.ok) return showPopup(res.error, { title: "FAILED", type: "error" });
         closeModal("buyModal");
         await refreshUserState();
         await showPopup("ส่งสลิปเรียบร้อยครับ รอแอดมินตรวจสอบและปลดล็อคในบัญชี", { title: "SENT", type: "success" });
-      } catch (_) { hideLoading(); showPopup("ส่งคำสั่งซื้อไม่สำเร็จครับ", { title: "ERROR", type: "error" }); }
+      } catch (_) {
+        showPopup("ส่งคำสั่งซื้อไม่สำเร็จครับ", { title: "ERROR", type: "error" });
+      } finally {
+        hideLoading();
+      }
     }
 
-    // ===== Admin =====
     function openAdminLoginModal() { document.getElementById("adminPassInput").value = ""; openModal("adminLoginModal"); }
 
     async function doAdminLogin() {
@@ -689,7 +713,6 @@
       showLoading("กำลังตรวจรหัสแอดมิน...");
       try {
         const res = await rpc({ action: "verify", password: pass });
-        hideLoading();
         if (res.ok && res.valid) {
           isAdmin = true; adminPassword = pass;
           document.body.classList.add("is-admin");
@@ -698,8 +721,14 @@
           document.getElementById("adminLoginBtn").classList.add("active");
           closeModal("adminLoginModal");
           await loadAdminOrders();
-        } else { showPopup("รหัสผ่านไม่ถูกต้องครับ", { title: "AUTH FAILED", type: "error" }); }
-      } catch (_) { hideLoading(); showPopup("ตรวจสอบไม่ได้ครับ", { title: "ERROR", type: "error" }); }
+        } else {
+          showPopup("รหัสผ่านไม่ถูกต้องครับ", { title: "AUTH FAILED", type: "error" });
+        }
+      } catch (_) {
+        showPopup("ตรวจสอบไม่ได้ครับ", { title: "ERROR", type: "error" });
+      } finally {
+        hideLoading();
+      }
     }
 
     function adminLogout() {
@@ -739,9 +768,12 @@
 
     async function setOrderStatus(orderId, status) {
       showLoading("กำลังอัปเดตสถานะ...");
-      const res = await rpc({ action: "setOrderStatus", password: adminPassword, orderId, status });
-      hideLoading();
-      if (res.ok) { adminOrders = res.orders || []; loadAdminOrders(); showPopup("อัปเดตสิทธิ์เรียบร้อยครับ", { title: "UPDATED", type: "success" }); }
+      try {
+        const res = await rpc({ action: "setOrderStatus", password: adminPassword, orderId, status });
+        if (res.ok) { adminOrders = res.orders || []; loadAdminOrders(); showPopup("อัปเดตสิทธิ์เรียบร้อยครับ", { title: "UPDATED", type: "success" }); }
+      } finally {
+        hideLoading();
+      }
     }
 
     function renderAdminPayments() {
@@ -773,28 +805,34 @@
     async function savePayment(e) {
       e.preventDefault();
       showLoading("กำลังบันทึกช่องทางรับเงิน...");
-      const res = await rpc({
-        action: "upsertPayment", password: adminPassword,
-        payment: {
-          id: document.getElementById("payId").value,
-          label: document.getElementById("payLabel").value.trim(),
-          bankName: document.getElementById("payBank").value.trim(),
-          accountNo: document.getElementById("payAccNo").value.trim(),
-          accountName: document.getElementById("payAccName").value.trim(),
-          qrUrl: document.getElementById("payQr").value.trim(),
-          note: document.getElementById("payNote").value.trim()
-        }
-      });
-      hideLoading();
-      if (res.ok) { payments = res.payments || []; renderAdminPayments(); closeModal("paymentFormModal"); showPopup("บันทึกแล้วครับ", { title: "SAVED", type: "success" }); }
+      try {
+        const res = await rpc({
+          action: "upsertPayment", password: adminPassword,
+          payment: {
+            id: document.getElementById("payId").value,
+            label: document.getElementById("payLabel").value.trim(),
+            bankName: document.getElementById("payBank").value.trim(),
+            accountNo: document.getElementById("payAccNo").value.trim(),
+            accountName: document.getElementById("payAccName").value.trim(),
+            qrUrl: document.getElementById("payQr").value.trim(),
+            note: document.getElementById("payNote").value.trim()
+          }
+        });
+        if (res.ok) { payments = res.payments || []; renderAdminPayments(); closeModal("paymentFormModal"); showPopup("บันทึกแล้วครับ", { title: "SAVED", type: "success" }); }
+      } finally {
+        hideLoading();
+      }
     }
 
     async function deletePayment(id) {
       if (!await showPopup("ลบช่องทางรับเงินนี้ใช่ไหมครับ?", { title: "CONFIRM", type: "error", confirmText: "ลบ", cancelText: "ยกเลิก" })) return;
       showLoading("กำลังลบ...");
-      const res = await rpc({ action: "deletePayment", password: adminPassword, id });
-      hideLoading();
-      if (res.ok) { payments = res.payments || []; renderAdminPayments(); }
+      try {
+        const res = await rpc({ action: "deletePayment", password: adminPassword, id });
+        if (res.ok) { payments = res.payments || []; renderAdminPayments(); }
+      } finally {
+        hideLoading();
+      }
     }
 
     function openAddGameModal() { document.getElementById("gameForm").reset(); document.getElementById("editGameId").value = ""; document.getElementById("gameFormTitle").textContent = "+ เพิ่มเกมใหม่"; openModal("gameFormModal"); }
@@ -832,18 +870,24 @@
         link: document.getElementById("fLink").value.trim()
       };
       showLoading("กำลังบันทึกเกม...");
-      const res = await rpc({ action: "upsert", password: adminPassword, game: gameObj });
-      hideLoading();
-      if (res.ok) { closeModal("gameFormModal"); await fetchCatalog(); showPopup("บันทึกเกมแล้วครับ", { title: "SAVED", type: "success" }); }
-      else showPopup(res.error || "บันทึกไม่สำเร็จ", { title: "ERROR", type: "error" });
+      try {
+        const res = await rpc({ action: "upsert", password: adminPassword, game: gameObj });
+        if (res.ok) { closeModal("gameFormModal"); await fetchCatalog(); showPopup("บันทึกเกมแล้วครับ", { title: "SAVED", type: "success" }); }
+        else showPopup(res.error || "บันทึกไม่สำเร็จ", { title: "ERROR", type: "error" });
+      } finally {
+        hideLoading();
+      }
     }
 
     async function deleteGame(id) {
       if (!await showPopup("ลบเกมนี้ใช่ไหมครับ?", { title: "CONFIRM", type: "error", confirmText: "ลบ", cancelText: "ยกเลิก" })) return;
       showLoading("กำลังลบเกม...");
-      const res = await rpc({ action: "delete", password: adminPassword, id });
-      hideLoading();
-      if (res.ok) { await fetchCatalog(); showPopup("ลบเกมแล้วครับ", { title: "DELETED", type: "success" }); }
+      try {
+        const res = await rpc({ action: "delete", password: adminPassword, id });
+        if (res.ok) { await fetchCatalog(); showPopup("ลบเกมแล้วครับ", { title: "DELETED", type: "success" }); }
+      } finally {
+        hideLoading();
+      }
     }
 
     updateUserUI();
