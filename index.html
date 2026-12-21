@@ -301,7 +301,7 @@
       border: 3px solid var(--accent-gold);
       box-shadow: 0 0 26px rgba(255, 209, 102, 0.22), 7px 7px 0 #000;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       padding: 22px;
       text-align: center;
     }
@@ -495,6 +495,7 @@
 
     <div class="section-bar">
       <h2 class="section-title">> GAME CATALOG</h2>
+      <button class="btn-tiny" onclick="fetchGamesFromSheet()">รีเฟรชข้อมูล</button>
     </div>
     <div id="gameGrid" class="game-grid"></div>
   </div>
@@ -642,33 +643,6 @@
     let adminPassword = "";
     let alertResolver = null;
 
-    function doGet(e) {
-      try {
-        const sheet = getGamesSheet_();
-        const lastRow = sheet.getLastRow();
-        const games = lastRow <= 1
-          ? []
-          : sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues()
-              .filter(r => r[0])
-              .map(rowToGame_)
-              .reverse();
-    
-        const payload = { ok: true, games };
-        const callback = e && e.parameter && e.parameter.callback;
-    
-        if (callback) {
-          const safeCallback = String(callback).replace(/[^a-zA-Z0-9_$.]/g, "");
-          return ContentService
-            .createTextOutput(`${safeCallback}(${JSON.stringify(payload)});`)
-            .setMimeType(ContentService.MimeType.JAVASCRIPT);
-        }
-    
-        return jsonResponse_(payload);
-      } catch (err) {
-        return jsonResponse_({ ok: false, error: err.message });
-      }
-    }
-
     function showLoading(text = "กำลังโหลดข้อมูล...") {
       document.getElementById("loadingText").textContent = text;
       document.getElementById("loadingBackdrop").classList.add("open");
@@ -735,7 +709,7 @@
     }
 
     function fetchGamesFromSheet() {
-      return new Promise((resolve) => {
+      return new Promise(resolve => {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) {
           try {
@@ -743,80 +717,42 @@
             renderGames();
           } catch (_) {}
         }
-    
+
         showLoading("กำลังดึงรายชื่อเกมจากฐานข้อมูล...");
-    
         const cbName = "armi_cb_" + Date.now();
         const script = document.createElement("script");
-        let finished = false;
-    
-        const cleanup = () => {
+        let done = false;
+
+        const finish = async (data, errMsg) => {
+          if (done) return;
+          done = true;
           clearTimeout(timer);
           delete window[cbName];
           if (script.parentNode) script.parentNode.removeChild(script);
           hideLoading();
-        };
-    
-        const timer = setTimeout(async () => {
-          if (finished) return;
-          finished = true;
-          cleanup();
-          await showPopup("โหลดข้อมูลนานเกินไปครับ (ลองเช็กสิทธิ์ Web App เป็น Anyone)", {
-            title: "TIMEOUT",
-            type: "error"
-          });
-          resolve();
-        }, 12000);
-    
-        window[cbName] = async (data) => {
-          if (finished) return;
-          finished = true;
-          cleanup();
+
           if (data && data.ok) {
             games = data.games || [];
             localStorage.setItem(CACHE_KEY, JSON.stringify(games));
             renderGames();
           } else {
-            await showPopup((data && data.error) || "โหลดข้อมูลเกมไม่สำเร็จครับ", {
-              title: "LOAD ERROR",
-              type: "error"
-            });
+            await showPopup(
+              errMsg || (data && data.error) || "เชื่อมต่อฐานข้อมูลไม่ได้ (ตรวจสอบลิงก์ /exec และสิทธิ์ Anyone ใน Apps Script ครับ)",
+              { title: "LOAD ERROR", type: "error" }
+            );
           }
           resolve();
         };
-    
-        script.onerror = async () => {
-          if (finished) return;
-          finished = true;
-          cleanup();
-          await showPopup("เชื่อมต่อฐานข้อมูลไม่ได้ครับ", {
-            title: "SCRIPT ERROR",
-            type: "error"
-          });
-          resolve();
-        };
-    
+
+        const timer = setTimeout(() => {
+          finish(null, "โหลดข้อมูลนานเกินไปครับ ลองกดรีเฟรชหรือเช็ก Deployment ของ Apps Script");
+        }, 12000);
+
+        window[cbName] = (data) => finish(data);
+        script.onerror = () => finish(null, "ไม่พบปลายทาง Web App (404 หรือบล็อกการเชื่อมต่อ) ครับ");
         script.src = `${GAS_URL}?callback=${cbName}&t=${Date.now()}`;
         document.body.appendChild(script);
       });
-    }
-
-      showLoading("กำลังดึงรายชื่อเกมจากฐานข้อมูล...");
-      try {
-        const res = await fetch(`${GAS_URL}?t=${Date.now()}`);
-        const data = await res.json();
-        if (data.ok) {
-          games = data.games || [];
-          localStorage.setItem(CACHE_KEY, JSON.stringify(games));
-          renderGames();
-        } else {
-          await showPopup(data.error || "โหลดข้อมูลเกมไม่สำเร็จครับ", { title: "LOAD ERROR", type: "error" });
-        }
-      } catch (err) {
-        await showPopup("เชื่อมต่อฐานข้อมูลไม่ได้ชั่วคราวครับ", { title: "NETWORK ERROR", type: "error" });
-      } finally {
-        hideLoading();
-      }
     }
 
     async function postToSheet(payload) {
