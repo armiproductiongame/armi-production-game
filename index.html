@@ -294,7 +294,76 @@
       line-height: 1.5;
     }
 
-    /* ===== Detail Gallery (Cover + 3-4 Gameplay) ===== */
+    /* ===== Popup Alert / Confirm ===== */
+    #alertBackdrop { z-index: 2500; }
+    .alert-box {
+      background: var(--bg-panel);
+      border: 3px solid var(--accent-gold);
+      box-shadow: 0 0 26px rgba(255, 209, 102, 0.22), 7px 7px 0 #000;
+      width: 100%;
+      max-width: 400px;
+      padding: 22px;
+      text-align: center;
+    }
+    .alert-box.error { border-color: var(--accent-red); box-shadow: 0 0 26px rgba(255, 42, 60, 0.3), 7px 7px 0 #000; }
+    .alert-box.success { border-color: var(--accent-green); box-shadow: 0 0 26px rgba(6, 214, 160, 0.25), 7px 7px 0 #000; }
+    .alert-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .alert-box.error .alert-title { color: #ff6b78; }
+    .alert-box.success .alert-title { color: var(--accent-green); }
+    .alert-msg { font-size: 15px; line-height: 1.65; color: #f5f5f8; margin-bottom: 18px; }
+    .alert-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    /* ===== Loading Popup Overlay ===== */
+    #loadingBackdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 10, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    #loadingBackdrop.open { display: flex; }
+
+    .loading-card {
+      background: var(--bg-panel);
+      border: 3px solid transparent;
+      border-image: linear-gradient(90deg, #ff2a3c, #ffd166, #00f5d4, #8b5cf6) 1;
+      box-shadow: 0 0 32px rgba(0, 245, 212, 0.22), 8px 8px 0 #000;
+      padding: 26px 32px;
+      text-align: center;
+      min-width: 270px;
+    }
+    .pixel-spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 16px;
+      border: 5px solid #282838;
+      border-top-color: var(--accent-cyan);
+      border-right-color: var(--accent-red);
+      border-radius: 2px;
+      animation: spinPixel 0.8s steps(8) infinite;
+    }
+    @keyframes spinPixel {
+      to { transform: rotate(360deg); }
+    }
+    .loading-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+    .loading-text { font-size: 14px; color: var(--text-main); }
+
+    /* ===== Detail Gallery ===== */
     .detail-main-cover {
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -430,7 +499,7 @@
     <div id="gameGrid" class="game-grid"></div>
   </div>
 
-  <!-- Login Modal (ไม่โชว์คำใบ้รหัสผ่าน) -->
+  <!-- Login Modal -->
   <div id="loginModal" class="modal-backdrop">
     <div class="modal-box small">
       <button class="modal-close" onclick="closeModal('loginModal')">X</button>
@@ -546,13 +615,79 @@
     </div>
   </div>
 
+  <!-- Custom Popup Alert / Confirm -->
+  <div id="alertBackdrop" class="modal-backdrop">
+    <div id="alertBox" class="alert-box">
+      <div id="alertTitle" class="alert-title">NOTICE</div>
+      <div id="alertMsg" class="alert-msg"></div>
+      <div id="alertActions" class="alert-actions"></div>
+    </div>
+  </div>
+
+  <!-- Loading Popup -->
+  <div id="loadingBackdrop">
+    <div class="loading-card">
+      <div class="pixel-spinner"></div>
+      <div class="loading-title">LOADING...</div>
+      <div id="loadingText" class="loading-text">กำลังโหลดข้อมูลเกม</div>
+    </div>
+  </div>
+
   <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbzGSm5I4N2WuZdGXjf_iLsQyzYdBHX6YIuB-MfHmA95ZaBRp9kQNlitOaUCSG1UpVPgcQ/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzGSm5I4N2WuZdGXjf_ilsQyzYdBHX6YIuB-MfHmA95ZaBRp9kQNlitOaUCSG1UpVPgcQ/exec";
     const CACHE_KEY = "armi_games_cache_v3";
 
     let games = [];
     let isAdmin = false;
     let adminPassword = "";
+    let alertResolver = null;
+
+    function showLoading(text = "กำลังโหลดข้อมูล...") {
+      document.getElementById("loadingText").textContent = text;
+      document.getElementById("loadingBackdrop").classList.add("open");
+    }
+
+    function hideLoading() {
+      document.getElementById("loadingBackdrop").classList.remove("open");
+    }
+
+    function showPopup(message, { title = "NOTICE", type = "info", confirmText = "ตกลง", cancelText = null } = {}) {
+      return new Promise(resolve => {
+        alertResolver = resolve;
+        const box = document.getElementById("alertBox");
+        box.className = `alert-box ${type}`;
+        document.getElementById("alertTitle").textContent = title;
+        document.getElementById("alertMsg").innerHTML = message;
+
+        const actions = document.getElementById("alertActions");
+        actions.innerHTML = "";
+
+        if (cancelText) {
+          const cancelBtn = document.createElement("button");
+          cancelBtn.className = "btn-pixel secondary";
+          cancelBtn.textContent = cancelText;
+          cancelBtn.onclick = () => closePopup(false);
+          actions.appendChild(cancelBtn);
+        }
+
+        const okBtn = document.createElement("button");
+        okBtn.className = `btn-pixel ${type === "success" ? "green" : ""}`;
+        okBtn.textContent = confirmText;
+        okBtn.onclick = () => closePopup(true);
+        actions.appendChild(okBtn);
+
+        document.getElementById("alertBackdrop").classList.add("open");
+      });
+    }
+
+    function closePopup(result) {
+      document.getElementById("alertBackdrop").classList.remove("open");
+      if (alertResolver) {
+        const fn = alertResolver;
+        alertResolver = null;
+        fn(result);
+      }
+    }
 
     function formatDriveImg(url) {
       if (!url) return "";
@@ -581,12 +716,21 @@
         } catch (_) {}
       }
 
-      const res = await fetch(`${GAS_URL}?t=${Date.now()}`);
-      const data = await res.json();
-      if (data.ok) {
-        games = data.games || [];
-        localStorage.setItem(CACHE_KEY, JSON.stringify(games));
-        renderGames();
+      showLoading("กำลังดึงรายชื่อเกมจากฐานข้อมูล...");
+      try {
+        const res = await fetch(`${GAS_URL}?t=${Date.now()}`);
+        const data = await res.json();
+        if (data.ok) {
+          games = data.games || [];
+          localStorage.setItem(CACHE_KEY, JSON.stringify(games));
+          renderGames();
+        } else {
+          await showPopup(data.error || "โหลดข้อมูลเกมไม่สำเร็จครับ", { title: "LOAD ERROR", type: "error" });
+        }
+      } catch (err) {
+        await showPopup("เชื่อมต่อฐานข้อมูลไม่ได้ชั่วคราวครับ", { title: "NETWORK ERROR", type: "error" });
+      } finally {
+        hideLoading();
       }
     }
 
@@ -675,27 +819,36 @@
 
     async function doLogin() {
       const pass = document.getElementById("adminPassInput").value;
-      const data = await postToSheet({ action: "verify", password: pass });
-      if (data.ok && data.valid) {
-        isAdmin = true;
-        adminPassword = pass;
-        document.body.classList.add("is-admin");
-        document.getElementById("adminToolbar").classList.add("show");
-        document.getElementById("loginToggleBtn").textContent = "Admin ON";
-        document.getElementById("loginToggleBtn").classList.add("active");
-        closeModal("loginModal");
-      } else {
-        alert("รหัสผ่านไม่ถูกต้องครับ");
+      showLoading("กำลังตรวจสอบสิทธิ์แอดมิน...");
+      try {
+        const data = await postToSheet({ action: "verify", password: pass });
+        hideLoading();
+        if (data.ok && data.valid) {
+          isAdmin = true;
+          adminPassword = pass;
+          document.body.classList.add("is-admin");
+          document.getElementById("adminToolbar").classList.add("show");
+          document.getElementById("loginToggleBtn").textContent = "Admin ON";
+          document.getElementById("loginToggleBtn").classList.add("active");
+          closeModal("loginModal");
+          await showPopup("เข้าสู่ระบบแอดมินเรียบร้อยครับ", { title: "LOGIN SUCCESS", type: "success" });
+        } else {
+          await showPopup("รหัสผ่านไม่ถูกต้องครับ", { title: "AUTH FAILED", type: "error" });
+        }
+      } catch (_) {
+        hideLoading();
+        await showPopup("ตรวจสอบรหัสผ่านไม่ได้ชั่วคราวครับ", { title: "NETWORK ERROR", type: "error" });
       }
     }
 
-    function logout() {
+    async function logout() {
       isAdmin = false;
       adminPassword = "";
       document.body.classList.remove("is-admin");
       document.getElementById("adminToolbar").classList.remove("show");
       document.getElementById("loginToggleBtn").textContent = "Login";
       document.getElementById("loginToggleBtn").classList.remove("active");
+      await showPopup("ออกจากระบบแอดมินแล้วครับ", { title: "LOGGED OUT", type: "info" });
     }
 
     function openAddGameModal() {
@@ -764,24 +917,46 @@
         link: document.getElementById("fLink").value.trim()
       };
 
-      const res = await postToSheet({ action: "upsert", password: adminPassword, game: gameObj });
-      if (!res.ok) {
-        alert(res.error || "บันทึกไม่สำเร็จครับ");
-        return;
+      showLoading("กำลังบันทึกข้อมูลเกมลง Google Sheet...");
+      try {
+        const res = await postToSheet({ action: "upsert", password: adminPassword, game: gameObj });
+        hideLoading();
+        if (!res.ok) {
+          await showPopup(res.error || "บันทึกไม่สำเร็จครับ", { title: "SAVE FAILED", type: "error" });
+          return;
+        }
+        closeModal("gameFormModal");
+        await fetchGamesFromSheet();
+        await showPopup("บันทึกข้อมูลเกมเรียบร้อยแล้วครับ", { title: "SAVED", type: "success" });
+      } catch (_) {
+        hideLoading();
+        await showPopup("เกิดข้อผิดพลาดระหว่างบันทึกข้อมูลครับ", { title: "NETWORK ERROR", type: "error" });
       }
-
-      closeModal("gameFormModal");
-      await fetchGamesFromSheet();
     }
 
     async function deleteGame(id) {
-      if (!confirm("ต้องการลบเกมนี้ออกจากฐานข้อมูลใช่ไหมครับ?")) return;
-      const res = await postToSheet({ action: "delete", password: adminPassword, id });
-      if (!res.ok) {
-        alert(res.error || "ลบไม่สำเร็จครับ");
-        return;
+      const confirmed = await showPopup("ต้องการลบเกมนี้ออกจากฐานข้อมูลใช่ไหมครับ?", {
+        title: "CONFIRM DELETE",
+        type: "error",
+        confirmText: "ลบเกม",
+        cancelText: "ยกเลิก"
+      });
+      if (!confirmed) return;
+
+      showLoading("กำลังลบข้อมูลเกม...");
+      try {
+        const res = await postToSheet({ action: "delete", password: adminPassword, id });
+        hideLoading();
+        if (!res.ok) {
+          await showPopup(res.error || "ลบไม่สำเร็จครับ", { title: "DELETE FAILED", type: "error" });
+          return;
+        }
+        await fetchGamesFromSheet();
+        await showPopup("ลบเกมออกจากฐานข้อมูลเรียบร้อยครับ", { title: "DELETED", type: "success" });
+      } catch (_) {
+        hideLoading();
+        await showPopup("เกิดข้อผิดพลาดระหว่างลบข้อมูลครับ", { title: "NETWORK ERROR", type: "error" });
       }
-      await fetchGamesFromSheet();
     }
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
