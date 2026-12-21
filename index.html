@@ -11,7 +11,6 @@
     :root {
       --bg-dark: #09090d;
       --bg-panel: #14141c;
-      --bg-card: #1b1b26;
       --accent-red: #ff2a3c;
       --accent-gold: #ffd166;
       --accent-green: #06d6a0;
@@ -20,450 +19,150 @@
       --text-muted: #9e9eb3;
       --border-pixel: #343447;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'Kanit', sans-serif;
-      min-height: 100vh;
-      padding-bottom: 70px;
-      overflow-x: hidden;
-      position: relative;
+      background: var(--bg-dark); color: var(--text-main);
+      font-family: 'Kanit', sans-serif; min-height: 100vh; padding-bottom: 70px; overflow-x: hidden;
     }
-
-    /* ===== RGB Running Background Lines ===== */
     .rgb-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
       background:
-        radial-gradient(circle at 15% 20%, rgba(255, 42, 60, 0.14), transparent 35%),
-        radial-gradient(circle at 85% 30%, rgba(0, 229, 255, 0.13), transparent 35%),
-        radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.14), transparent 40%),
-        var(--bg-dark);
+        radial-gradient(circle at 15% 20%, rgba(255,42,60,.14), transparent 35%),
+        radial-gradient(circle at 85% 30%, rgba(0,229,255,.13), transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(168,85,247,.14), transparent 40%), var(--bg-dark);
     }
-
     .rgb-lines {
-      position: fixed;
-      inset: -20%;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0.28;
-      background: repeating-linear-gradient(
-        115deg,
-        transparent 0px,
-        transparent 68px,
-        rgba(255, 42, 60, 0.45) 70px,
-        rgba(255, 209, 102, 0.35) 74px,
-        rgba(0, 245, 212, 0.45) 78px,
-        rgba(139, 92, 246, 0.45) 82px,
-        transparent 84px,
-        transparent 190px
-      );
+      position: fixed; inset: -20%; z-index: -1; pointer-events: none; opacity: .28;
+      background: repeating-linear-gradient(115deg, transparent 0 68px, rgba(255,42,60,.45) 70px, rgba(255,209,102,.35) 74px, rgba(0,245,212,.45) 78px, rgba(139,92,246,.45) 82px, transparent 84px 190px);
       animation: rgbSweep 14s linear infinite;
     }
-
     @keyframes rgbSweep {
-      0% { transform: translate3d(-12%, -6%, 0); }
-      50% { transform: translate3d(10%, 6%, 0); }
-      100% { transform: translate3d(-12%, -6%, 0); }
+      0% { transform: translate3d(-12%,-6%,0); }
+      50% { transform: translate3d(10%,6%,0); }
+      100% { transform: translate3d(-12%,-6%,0); }
     }
-
-    /* ===== Header ===== */
     header {
-      position: relative;
-      text-align: center;
-      padding: 46px 20px 30px;
-      background: linear-gradient(180deg, rgba(22, 10, 16, 0.92) 0%, rgba(9, 9, 13, 0.72) 100%);
+      position: relative; text-align: center; padding: 46px 20px 30px;
+      background: linear-gradient(180deg, rgba(22,10,16,.92), rgba(9,9,13,.72));
       border-bottom: 3px solid transparent;
-      border-image: linear-gradient(90deg, #ff2a3c, #ffd166, #00f5d4, #8b5cf6, #ff2a3c) 1;
+      border-image: linear-gradient(90deg,#ff2a3c,#ffd166,#00f5d4,#8b5cf6,#ff2a3c) 1;
     }
-
-    .admin-btn-wrap {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      display: flex;
-      gap: 8px;
-      z-index: 20;
-    }
-
+    .top-bar-actions { position: absolute; top: 14px; right: 16px; display: flex; gap: 8px; flex-wrap: wrap; z-index: 20; }
     .btn-tiny {
-      font-family: 'Kanit', sans-serif;
-      font-size: 12px;
-      padding: 5px 11px;
-      background: rgba(25, 25, 36, 0.95);
-      color: var(--text-muted);
-      border: 2px solid var(--border-pixel);
-      cursor: pointer;
-      transition: 0.15s;
+      font-family: 'Kanit', sans-serif; font-size: 12px; padding: 5px 11px;
+      background: rgba(25,25,36,.95); color: var(--text-muted); border: 2px solid var(--border-pixel); cursor: pointer;
     }
     .btn-tiny:hover { color: #fff; border-color: var(--accent-cyan); }
     .btn-tiny.active { background: var(--accent-red); color: #fff; border-color: #fff; }
-
     .logo-title {
-      font-family: 'Press Start 2P', monospace;
-      font-size: clamp(18px, 4vw, 34px);
-      color: #fff;
-      text-shadow: 0 0 14px rgba(255, 42, 60, 0.75), 4px 4px 0 #000;
-      letter-spacing: 2px;
-      line-height: 1.5;
+      font-family: 'Press Start 2P', monospace; font-size: clamp(18px,4vw,34px);
+      color: #fff; text-shadow: 0 0 14px rgba(255,42,60,.75), 4px 4px 0 #000; line-height: 1.5;
     }
-
     .logo-sub {
-      margin-top: 12px;
-      font-size: 13px;
-      letter-spacing: 2px;
-      font-weight: 600;
-      background: linear-gradient(90deg, #ff2a3c, #ffd166, #00f5d4, #a855f7, #ff2a3c);
-      background-size: 250% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      margin-top: 12px; font-size: 13px; letter-spacing: 2px; font-weight: 600;
+      background: linear-gradient(90deg,#ff2a3c,#ffd166,#00f5d4,#a855f7,#ff2a3c);
+      background-size: 250% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       animation: textRgb 6s linear infinite;
     }
+    @keyframes textRgb { to { background-position: 250% center; } }
 
-    @keyframes textRgb {
-      0% { background-position: 0% center; }
-      100% { background-position: 250% center; }
-    }
-
-    /* ===== Layout ===== */
-    .container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 26px 16px;
-    }
-
+    .container { max-width: 1140px; margin: 0 auto; padding: 26px 16px; }
     .intro-box {
-      position: relative;
-      background: rgba(20, 20, 28, 0.9);
-      border: 2px solid var(--border-pixel);
-      box-shadow: 0 0 24px rgba(0, 245, 212, 0.08), 6px 6px 0 #000;
-      padding: 18px 22px;
-      margin-bottom: 28px;
-      line-height: 1.75;
-      font-size: 15px;
-      backdrop-filter: blur(6px);
+      position: relative; background: rgba(20,20,28,.9); border: 2px solid var(--border-pixel);
+      box-shadow: 6px 6px 0 #000; padding: 18px 22px; margin-bottom: 24px; line-height: 1.75;
     }
-    .intro-box::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 4px;
-      background: linear-gradient(180deg, #ff2a3c, #ffd166, #00f5d4);
-    }
+    .intro-box::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg,#ff2a3c,#ffd166,#00f5d4); }
     .intro-box strong { color: var(--accent-gold); }
 
-    .section-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .section-title {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 14px;
-      color: var(--accent-cyan);
-      text-shadow: 0 0 10px rgba(0, 245, 212, 0.45), 2px 2px 0 #000;
-    }
+    .section-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .section-title { font-family: 'Press Start 2P', monospace; font-size: 14px; color: var(--accent-cyan); }
 
-    /* ===== Game Cards ===== */
-    .game-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 22px;
-    }
-
+    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 22px; }
     .game-card {
-      position: relative;
-      background: rgba(27, 27, 38, 0.92);
-      border: 2px solid var(--border-pixel);
-      box-shadow: 6px 6px 0 #000;
-      cursor: pointer;
-      transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      background: rgba(27,27,38,.92); border: 2px solid var(--border-pixel); box-shadow: 6px 6px 0 #000;
+      cursor: pointer; transition: .14s; display: flex; flex-direction: column; overflow: hidden;
     }
-    .game-card:hover {
-      transform: translate(-3px, -4px);
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 20px rgba(0, 245, 212, 0.25), 8px 8px 0 #000;
-    }
-
-    .card-cover-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: #0d0d13;
-      overflow: hidden;
-      border-bottom: 2px solid var(--border-pixel);
-    }
-    .card-cover-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .status-badge {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border: 2px solid #000;
-    }
+    .game-card:hover { transform: translate(-3px,-4px); border-color: var(--accent-cyan); }
+    .card-cover-wrap { position: relative; width: 100%; aspect-ratio: 16/10; background: #0d0d13; border-bottom: 2px solid var(--border-pixel); }
+    .card-cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .status-badge { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; padding: 3px 9px; border: 2px solid #000; }
     .status-ready { background: var(--accent-green); color: #000; }
     .status-dev { background: var(--accent-gold); color: #000; }
-    .status-both { background: linear-gradient(90deg, var(--accent-green), var(--accent-gold)); color: #000; }
-
+    .status-both { background: linear-gradient(90deg,var(--accent-green),var(--accent-gold)); color: #000; }
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 5px; color: #fff; }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
     .card-version { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
     .card-footer { display: flex; justify-content: space-between; align-items: center; }
     .price-tag { font-weight: 700; font-size: 14px; color: var(--accent-gold); }
-    .card-click-hint { font-size: 12px; color: var(--accent-cyan); font-weight: 600; }
+    .owned-tag { font-size: 11px; color: var(--accent-green); font-weight: 700; }
 
-    /* ===== Buttons ===== */
     .btn-pixel {
-      font-family: 'Kanit', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 9px 16px;
-      border: 2px solid #fff;
-      background: var(--accent-red);
-      color: #fff;
-      box-shadow: 3px 3px 0 #000;
-      cursor: pointer;
+      font-family: 'Kanit', sans-serif; font-size: 14px; font-weight: 600; padding: 9px 16px;
+      border: 2px solid #fff; background: var(--accent-red); color: #fff; box-shadow: 3px 3px 0 #000; cursor: pointer;
+      text-decoration: none; display: inline-block;
     }
-    .btn-pixel:hover { filter: brightness(1.12); }
     .btn-pixel.secondary { background: #2a2a3a; border-color: var(--border-pixel); }
     .btn-pixel.green { background: #05a87e; }
+    .btn-pixel.gold { background: #d49b1a; color: #000; }
 
-    /* ===== Modals ===== */
+    .admin-panel {
+      display: none; background: rgba(24,18,28,.96); border: 2px dashed var(--accent-cyan);
+      padding: 16px; margin-bottom: 22px;
+    }
+    .admin-panel.show { display: block; }
+    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .admin-table th, .admin-table td { border: 1px solid var(--border-pixel); padding: 8px; text-align: left; }
+    .admin-table th { background: #0e0e15; color: var(--accent-cyan); }
+
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.84);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.84);
+      z-index: 1000; justify-content: center; align-items: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
-
     .modal-box {
-      background: var(--bg-panel);
-      border: 3px solid var(--accent-cyan);
-      box-shadow: 0 0 28px rgba(0, 245, 212, 0.18), 8px 8px 0 #000;
-      width: 100%;
-      max-width: 780px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      position: relative;
+      background: var(--bg-panel); border: 3px solid var(--accent-cyan); box-shadow: 8px 8px 0 #000;
+      width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; padding: 22px; position: relative;
     }
-    .modal-box.small { max-width: 390px; }
-
+    .modal-box.small { max-width: 420px; }
     .modal-close {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: var(--accent-red);
-      color: #fff;
-      border: 2px solid #000;
-      width: 30px;
-      height: 30px;
-      font-weight: bold;
-      cursor: pointer;
+      position: absolute; top: 12px; right: 12px; background: var(--accent-red); color: #fff;
+      border: 2px solid #000; width: 30px; height: 30px; font-weight: bold; cursor: pointer;
     }
+    .modal-title { font-family: 'Press Start 2P', monospace; font-size: 13px; color: var(--accent-gold); margin-bottom: 16px; padding-right: 36px; line-height: 1.5; }
 
-    .modal-title {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 13px;
-      color: var(--accent-gold);
-      margin-bottom: 16px;
-      padding-right: 36px;
-      line-height: 1.5;
-    }
-
-    /* ===== Popup Alert / Confirm ===== */
-    #alertBackdrop { z-index: 2500; }
-    .alert-box {
-      background: var(--bg-panel);
-      border: 3px solid var(--accent-gold);
-      box-shadow: 0 0 26px rgba(255, 209, 102, 0.22), 7px 7px 0 #000;
-      width: 100%;
-      max-width: 420px;
-      padding: 22px;
-      text-align: center;
-    }
-    .alert-box.error { border-color: var(--accent-red); box-shadow: 0 0 26px rgba(255, 42, 60, 0.3), 7px 7px 0 #000; }
-    .alert-box.success { border-color: var(--accent-green); box-shadow: 0 0 26px rgba(6, 214, 160, 0.25), 7px 7px 0 #000; }
-    .alert-title {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 12px;
-      color: var(--accent-gold);
-      margin-bottom: 12px;
-      line-height: 1.5;
-    }
-    .alert-box.error .alert-title { color: #ff6b78; }
-    .alert-box.success .alert-title { color: var(--accent-green); }
-    .alert-msg { font-size: 15px; line-height: 1.65; color: #f5f5f8; margin-bottom: 18px; }
-    .alert-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-
-    /* ===== Loading Popup Overlay ===== */
-    #loadingBackdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 5, 10, 0.82);
-      backdrop-filter: blur(4px);
-      z-index: 3000;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-    }
-    #loadingBackdrop.open { display: flex; }
-
-    .loading-card {
-      background: var(--bg-panel);
-      border: 3px solid transparent;
-      border-image: linear-gradient(90deg, #ff2a3c, #ffd166, #00f5d4, #8b5cf6) 1;
-      box-shadow: 0 0 32px rgba(0, 245, 212, 0.22), 8px 8px 0 #000;
-      padding: 26px 32px;
-      text-align: center;
-      min-width: 270px;
-    }
-    .pixel-spinner {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 16px;
-      border: 5px solid #282838;
-      border-top-color: var(--accent-cyan);
-      border-right-color: var(--accent-red);
-      border-radius: 2px;
-      animation: spinPixel 0.8s steps(8) infinite;
-    }
-    @keyframes spinPixel {
-      to { transform: rotate(360deg); }
-    }
-    .loading-title {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      color: var(--accent-cyan);
-      margin-bottom: 8px;
-    }
-    .loading-text { font-size: 14px; color: var(--text-main); }
-
-    /* ===== Detail Gallery ===== */
-    .detail-main-cover {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border: 2px solid var(--border-pixel);
-      margin-bottom: 10px;
-      background: #0b0b10;
-    }
-    .gameplay-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .gameplay-grid img {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border: 2px solid var(--border-pixel);
-      background: #0b0b10;
-      cursor: pointer;
-    }
-    .gameplay-grid img:hover { border-color: var(--accent-gold); }
-
-    .spec-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin: 14px 0;
-    }
-    .spec-item {
-      background: #0f0f16;
-      border: 2px solid var(--border-pixel);
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-    .spec-label { color: var(--text-muted); font-size: 11px; display: block; margin-bottom: 3px; }
-    .risk-box {
-      background: #2b1418;
-      border: 2px solid var(--accent-red);
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-top: 12px;
-      color: #ffc2c8;
-    }
-
-    /* ===== Forms ===== */
-    .form-group { margin-bottom: 13px; }
-    .form-group label { display: block; font-size: 13px; color: var(--accent-gold); margin-bottom: 5px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; color: var(--accent-gold); margin-bottom: 4px; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 8px 10px;
-      background: #0d0d13;
-      border: 2px solid var(--border-pixel);
-      color: #fff;
-      font-family: 'Kanit', sans-serif;
-      font-size: 14px;
+      width: 100%; padding: 8px 10px; background: #0d0d13; border: 2px solid var(--border-pixel); color: #fff; font-family: 'Kanit', sans-serif;
     }
-    .form-group textarea { min-height: 82px; resize: vertical; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 12px; background: #0d0d13; padding: 9px; border: 2px solid var(--border-pixel); }
+    .checkbox-group label { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; cursor: pointer; }
 
-    .checkbox-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: #0d0d13;
-      padding: 9px 11px;
-      border: 2px solid var(--border-pixel);
-    }
-    .checkbox-group label {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin: 0;
-      color: #fff;
-      font-size: 13px;
-      cursor: pointer;
-    }
+    .detail-main-cover { width: 100%; aspect-ratio: 16/9; object-fit: cover; border: 2px solid var(--border-pixel); margin-bottom: 10px; }
+    .gameplay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 8px; margin-bottom: 14px; }
+    .gameplay-grid img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border: 2px solid var(--border-pixel); cursor: pointer; }
+    .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 10px; margin: 12px 0; }
+    .spec-item { background: #0f0f16; border: 2px solid var(--border-pixel); padding: 10px; font-size: 13px; }
+    .payment-card { background: #0f0f16; border: 2px solid var(--accent-gold); padding: 12px; margin-bottom: 10px; }
+    .payment-card img { max-width: 220px; width: 100%; display: block; margin-top: 8px; border: 2px solid var(--border-pixel); }
 
-    .admin-toolbar {
-      display: none;
-      background: rgba(29, 18, 25, 0.94);
-      border: 2px dashed var(--accent-cyan);
-      padding: 12px;
-      margin-bottom: 20px;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .admin-toolbar.show { display: flex; }
+    #alertBackdrop { z-index: 2500; }
+    .alert-box { background: var(--bg-panel); border: 3px solid var(--accent-gold); max-width: 420px; width: 100%; padding: 22px; text-align: center; }
+    .alert-box.error { border-color: var(--accent-red); }
+    .alert-box.success { border-color: var(--accent-green); }
+    .alert-title { font-family: 'Press Start 2P', monospace; font-size: 12px; color: var(--accent-gold); margin-bottom: 10px; }
+    .alert-msg { margin-bottom: 16px; line-height: 1.6; }
+    .alert-actions { display: flex; gap: 10px; justify-content: center; }
 
-    .card-admin-actions {
-      display: none;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border-pixel);
-    }
+    #loadingBackdrop { display: none; position: fixed; inset: 0; background: rgba(5,5,10,.82); z-index: 3000; justify-content: center; align-items: center; }
+    #loadingBackdrop.open { display: flex; }
+    .loading-card { background: var(--bg-panel); border: 3px solid var(--accent-cyan); padding: 24px 30px; text-align: center; }
+    .pixel-spinner { width: 40px; height: 40px; margin: 0 auto 12px; border: 5px solid #282838; border-top-color: var(--accent-cyan); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .card-admin-actions { display: none; gap: 6px; margin-top: 8px; }
     body.is-admin .card-admin-actions { display: flex; }
   </style>
 </head>
@@ -472,8 +171,10 @@
   <div class="rgb-lines"></div>
 
   <header>
-    <div class="admin-btn-wrap">
-      <button id="loginToggleBtn" class="btn-tiny" onclick="openLoginModal()">Login</button>
+    <div class="top-bar-actions">
+      <button id="userAuthBtn" class="btn-tiny" onclick="openUserAuthModal()">บัญชีผู้เล่น</button>
+      <button id="userOrdersBtn" class="btn-tiny" style="display:none;" onclick="openMyOrdersModal()">เกมของฉัน</button>
+      <button id="adminLoginBtn" class="btn-tiny" onclick="openAdminLoginModal()">Admin</button>
     </div>
     <h1 class="logo-title">ARMI<br>production game</h1>
     <p class="logo-sub">[ 16-BIT RGB GAMER & AI-CRAFTED INDIE GAMES ]</p>
@@ -481,35 +182,86 @@
 
   <div class="container">
     <div class="intro-box">
-      ผมเป็นคนที่ไม่ได้เก่งโปรแกรมอะไรมาก เกมที่สร้างมาเกิดจากความร่วมมือของ AI หลายๆ ตัวทั้ง <strong>ChatGPT, Gemini และ Claude</strong> ในการสร้างสรรค์ผลงานต่างๆ และมี<strong>ทีมเพื่อนที่มีมากมายถึง 1 คน</strong> ในการช่วยคิดและขัดเกลาเกมให้ออกมาดีที่สุด<br>
-      เว็บนี้เปิดมาเพื่อนำเสนอเกมเหล่านั้นให้ได้ลองเล่นกัน อาจจะมีทั้ง<strong>ฟรี</strong>และ<strong>เสียเงินเล็กน้อย</strong>เพื่อการสนับสนุนผู้สร้างครับ (เพราะค่าเอไอแพงมากก!)
+      ผมเป็นคนที่ไม่ได้เก่งโปรแกรมอะไรมาก เกมที่สร้างมาเกิดจากความร่วมมือของ AI หลายๆ ตัวทั้ง <strong>ChatGPT, Gemini และ Claude</strong> และมี<strong>ทีมเพื่อนที่มีมากมายถึง 1 คน</strong><br>
+      เกมฟรีเปิดให้ดาวน์โหลดได้ทันที ส่วนเกมที่มีราคาสามารถล็อกอินบัญชีผู้เล่นเพื่อสั่งซื้อ แนบสลิป และรอแอดมินปลดล็อคสิทธิ์เข้าถึงครับ
     </div>
 
-    <div id="adminToolbar" class="admin-toolbar">
-      <span>โหมดผู้ดูแลระบบ (ARMI Admin)</span>
-      <div style="display:flex; gap:8px;">
+    <div id="adminPanel" class="admin-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong>ARMI ADMIN CONSOLE</strong>
+        <button class="btn-tiny" onclick="adminLogout()">ออกจากระบบแอดมิน</button>
+      </div>
+      <div class="admin-tabs">
+        <button class="btn-tiny active" id="tabGamesBtn" onclick="switchAdminTab('games')">จัดการเกม</button>
+        <button class="btn-tiny" id="tabOrdersBtn" onclick="switchAdminTab('orders')">ตรวจสลิป / ปลดล็อค</button>
+        <button class="btn-tiny" id="tabPaymentsBtn" onclick="switchAdminTab('payments')">QR / เลข บช.</button>
+      </div>
+
+      <div id="adminTabGames">
         <button class="btn-pixel green" onclick="openAddGameModal()">+ เพิ่มเกมใหม่</button>
-        <button class="btn-pixel secondary" onclick="logout()">ออกจากระบบ</button>
+      </div>
+
+      <div id="adminTabOrders" style="display:none; overflow-x:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr><th>ผู้ซื้อ (ID)</th><th>เกม</th><th>ราคา</th><th>สลิป</th><th>สถานะ</th><th>จัดการ</th></tr>
+          </thead>
+          <tbody id="adminOrdersBody"></tbody>
+        </table>
+      </div>
+
+      <div id="adminTabPayments" style="display:none;">
+        <button class="btn-pixel green" style="margin-bottom:10px;" onclick="openPaymentFormModal()">+ เพิ่มช่องทางรับเงิน</button>
+        <div id="adminPaymentsList"></div>
       </div>
     </div>
 
     <div class="section-bar">
       <h2 class="section-title">> GAME CATALOG</h2>
-      <button class="btn-tiny" onclick="fetchGamesFromSheet()">รีเฟรชข้อมูล</button>
+      <button class="btn-tiny" onclick="fetchCatalog()">รีเฟรชข้อมูล</button>
     </div>
     <div id="gameGrid" class="game-grid"></div>
   </div>
 
-  <!-- Login Modal -->
-  <div id="loginModal" class="modal-backdrop">
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="modal-backdrop">
     <div class="modal-box small">
-      <button class="modal-close" onclick="closeModal('loginModal')">X</button>
+      <button class="modal-close" onclick="closeModal('adminLoginModal')">X</button>
       <div class="modal-title">ADMIN LOGIN</div>
       <div class="form-group">
         <label>รหัสผ่านแอดมิน</label>
-        <input type="password" id="adminPassInput" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter') doLogin()">
+        <input type="password" id="adminPassInput" onkeydown="if(event.key==='Enter') doAdminLogin()">
       </div>
-      <button class="btn-pixel" style="width:100%;" onclick="doLogin()">เข้าสู่ระบบ</button>
+      <button class="btn-pixel" style="width:100%;" onclick="doAdminLogin()">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+
+  <!-- User Auth Modal -->
+  <div id="userAuthModal" class="modal-backdrop">
+    <div class="modal-box small">
+      <button class="modal-close" onclick="closeModal('userAuthModal')">X</button>
+      <div class="modal-title">USER ACCOUNT</div>
+      <div id="userLoggedInBox" style="display:none; margin-bottom:14px;">
+        <p style="margin-bottom:10px;">ล็อกอินอยู่: <strong id="currentUserLabel"></strong></p>
+        <button class="btn-pixel secondary" onclick="userLogout()">ออกจากระบบบัญชี</button>
+      </div>
+      <div id="userAuthForms">
+        <div class="form-group"><label>ชื่อผู้ใช้ (Username)</label><input type="text" id="uNameInput"></div>
+        <div class="form-group"><label>รหัสผ่าน</label><input type="password" id="uPassInput"></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-pixel green" style="flex:1;" onclick="doUserAuth('loginUser')">เข้าสู่ระบบ</button>
+          <button class="btn-pixel secondary" style="flex:1;" onclick="doUserAuth('registerUser')">สมัครสมาชิก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Orders / Owned Games Modal -->
+  <div id="myOrdersModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('myOrdersModal')">X</button>
+      <div class="modal-title">MY GAMES & ORDERS</div>
+      <div id="myOrdersContent"></div>
     </div>
   </div>
 
@@ -521,25 +273,33 @@
     </div>
   </div>
 
-  <!-- Add / Edit Game Modal -->
+  <!-- Buy / Slip Modal -->
+  <div id="buyModal" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('buyModal')">X</button>
+      <div class="modal-title">สั่งซื้อเกม & แนบสลิป</div>
+      <div id="buyGameSummary" style="margin-bottom:12px; color:var(--accent-gold);"></div>
+      <div id="buyPaymentMethods"></div>
+      <form onsubmit="submitOrder(event)">
+        <input type="hidden" id="buyGameId">
+        <div class="form-group"><label>ลิงก์สลิปการโอนเงิน (Google Drive / รูปภาพ)</label><input type="text" id="buySlipUrl" required placeholder="https://..."></div>
+        <div class="form-group"><label>หมายเหตุเพิ่มเติม (ถ้ามี)</label><input type="text" id="buyNote" placeholder="เช่น โอนเวลา 14:20"></div>
+        <button type="submit" class="btn-pixel green">ส่งคำสั่งซื้อ & สลิป</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Game Form Modal -->
   <div id="gameFormModal" class="modal-backdrop">
     <div class="modal-box">
       <button class="modal-close" onclick="closeModal('gameFormModal')">X</button>
       <div id="gameFormTitle" class="modal-title">+ เพิ่มเกมใหม่</div>
       <form id="gameForm" onsubmit="saveGame(event)">
         <input type="hidden" id="editGameId">
-
         <div class="form-row">
-          <div class="form-group">
-            <label>ชื่อเกม</label>
-            <input type="text" id="fName" required placeholder="เช่น Watashi no kado">
-          </div>
-          <div class="form-group">
-            <label>เวอร์ชัน</label>
-            <input type="text" id="fVersion" placeholder="เช่น v2.2">
-          </div>
+          <div class="form-group"><label>ชื่อเกม</label><input type="text" id="fName" required></div>
+          <div class="form-group"><label>เวอร์ชัน</label><input type="text" id="fVersion"></div>
         </div>
-
         <div class="form-row">
           <div class="form-group">
             <label>สถานะการพัฒนา</label>
@@ -550,73 +310,69 @@
             </select>
           </div>
           <div class="form-group">
-            <label>สถานะราคา</label>
-            <input type="text" id="fPrice" required placeholder="เช่น ฟรี หรือ ซัพพอร์ต 49 บาท">
+            <label>ราคา (เว้นว่างหรือพิมพ์ "ฟรี" = เกมฟรี / ใส่ราคา = ต้องสั่งซื้อ)</label>
+            <input type="text" id="fPrice" placeholder="เช่น ฟรี หรือ 99 บาท">
           </div>
         </div>
-
         <div class="form-group">
-          <label>แพลตฟอร์ม (เลือกได้หลายอัน)</label>
+          <label>แพลตฟอร์ม</label>
           <div class="checkbox-group" id="fPlatforms">
             <label><input type="checkbox" value="PC"> PC</label>
             <label><input type="checkbox" value="Android"> Android</label>
             <label><input type="checkbox" value="Web"> Web</label>
           </div>
         </div>
-
         <div class="form-group">
-          <label>สูตร AI ที่ใช้สร้าง (ติ๊กเลือกได้หลายอัน)</label>
+          <label>สูตร AI ที่ใช้สร้าง</label>
           <div class="checkbox-group" id="fAiChecks">
             <label><input type="checkbox" value="ChatGPT"> ChatGPT</label>
             <label><input type="checkbox" value="Gemini"> Gemini</label>
             <label><input type="checkbox" value="Claude"> Claude</label>
-            <label><input type="checkbox" value="Midjourney / AI Art"> AI Art</label>
-            <label><input type="checkbox" value="Suno / AI Music"> AI Music</label>
+            <label><input type="checkbox" value="AI Art"> AI Art</label>
+            <label><input type="checkbox" value="AI Music"> AI Music</label>
           </div>
-          <input type="text" id="fAiCustom" style="margin-top:8px;" placeholder="พิมพ์สูตร AI เพิ่มเติมได้ เช่น โค้ด: Claude, ภาพ: Gemini">
+          <input type="text" id="fAiCustom" style="margin-top:8px;" placeholder="พิมพ์สูตร AI เพิ่มเติม">
         </div>
-
+        <div class="form-group"><label>ลิงก์รูปปกเกม</label><input type="text" id="fCover"></div>
         <div class="form-group">
-          <label>ลิงก์รูปปกเกม (Google Drive)</label>
-          <input type="text" id="fCover" placeholder="https://drive.google.com/file/d/.../view">
-        </div>
-
-        <div class="form-group">
-          <label>ลิงก์รูป Gameplay (ใส่ได้ 3-4 รูปจาก Google Drive)</label>
+          <label>ลิงก์รูป Gameplay (สูงสุด 4 รูป)</label>
           <div class="form-row">
-            <input type="text" id="fGp1" placeholder="Gameplay รูปที่ 1">
-            <input type="text" id="fGp2" placeholder="Gameplay รูปที่ 2">
+            <input type="text" id="fGp1" placeholder="รูปที่ 1"><input type="text" id="fGp2" placeholder="รูปที่ 2">
           </div>
           <div class="form-row" style="margin-top:8px;">
-            <input type="text" id="fGp3" placeholder="Gameplay รูปที่ 3">
-            <input type="text" id="fGp4" placeholder="Gameplay รูปที่ 4">
+            <input type="text" id="fGp3" placeholder="รูปที่ 3"><input type="text" id="fGp4" placeholder="รูปที่ 4">
           </div>
         </div>
-
-        <div class="form-group">
-          <label>แนวทางเกม / คำอธิบายเกม</label>
-          <textarea id="fDesc" placeholder="เล่าแนวเกม ระบบเด่น หรือเบื้องหลังการทำ"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label>หมายเหตุความเสี่ยง</label>
-          <input type="text" id="fRisk" placeholder="เช่น ไฟล์ APK ยังไม่ได้ลง Play Store อาจต้องกดอนุญาตติดตั้งเอง">
-        </div>
-
-        <div class="form-group">
-          <label>ลิงก์ดาวน์โหลด / เล่น / ซัพพอร์ต</label>
-          <input type="text" id="fLink" placeholder="ลิงก์ itch.io, Google Drive หรือช่องทางซัพพอร์ต">
-        </div>
-
-        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <div class="form-group"><label>คำอธิบายเกม</label><textarea id="fDesc"></textarea></div>
+        <div class="form-group"><label>หมายเหตุความเสี่ยง</label><input type="text" id="fRisk"></div>
+        <div class="form-group"><label>ลิงก์ดาวน์โหลด / เล่น (จะปลดล็อคหลังซื้อหรือสำหรับเกมฟรี)</label><input type="text" id="fLink"></div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
           <button type="button" class="btn-pixel secondary" onclick="closeModal('gameFormModal')">ยกเลิก</button>
-          <button type="submit" class="btn-pixel green">บันทึกข้อมูลเกม</button>
+          <button type="submit" class="btn-pixel green">บันทึกเกม</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Custom Popup Alert / Confirm -->
+  <!-- Payment Form Modal -->
+  <div id="paymentFormModal" class="modal-backdrop">
+    <div class="modal-box small">
+      <button class="modal-close" onclick="closeModal('paymentFormModal')">X</button>
+      <div class="modal-title">ช่องทางรับเงิน (QR / บช.)</div>
+      <form onsubmit="savePayment(event)">
+        <input type="hidden" id="payId">
+        <div class="form-group"><label>ชื่อช่องทาง</label><input type="text" id="payLabel" required placeholder="เช่น พร้อมเพย์ / ธนาคารหลัก"></div>
+        <div class="form-group"><label>ธนาคาร</label><input type="text" id="payBank" placeholder="เช่น กสิกรไทย"></div>
+        <div class="form-group"><label>เลขบัญชี / เบอร์พร้อมเพย์</label><input type="text" id="payAccNo" required></div>
+        <div class="form-group"><label>ชื่อบัญชี</label><input type="text" id="payAccName" required></div>
+        <div class="form-group"><label>ลิงก์รูป QR Code (Google Drive / URL)</label><input type="text" id="payQr"></div>
+        <div class="form-group"><label>คำแนะนำ</label><input type="text" id="payNote"></div>
+        <button type="submit" class="btn-pixel green" style="width:100%;">บันทึกช่องทาง</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Popup & Loading -->
   <div id="alertBackdrop" class="modal-backdrop">
     <div id="alertBox" class="alert-box">
       <div id="alertTitle" class="alert-title">NOTICE</div>
@@ -624,76 +380,74 @@
       <div id="alertActions" class="alert-actions"></div>
     </div>
   </div>
-
-  <!-- Loading Popup -->
-  <div id="loadingBackdrop">
-    <div class="loading-card">
-      <div class="pixel-spinner"></div>
-      <div class="loading-title">LOADING...</div>
-      <div id="loadingText" class="loading-text">กำลังโหลดข้อมูลเกม</div>
-    </div>
-  </div>
+  <div id="loadingBackdrop"><div class="loading-card"><div class="pixel-spinner"></div><div id="loadingText">กำลังโหลด...</div></div></div>
 
   <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbzGSm5I4N2WuZdGXjf_iLsQyzYdBHX6YIuB-MfHmA95ZaBRp9kQNlitOaUCSG1UpVPgcQ/exec";
-    const CACHE_KEY = "armi_games_cache_v3";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzGSm5I4N2WuZdGXjf_ilsQyzYdBHX6YIuB-MfHmA95ZaBRp9kQNlitOaUCSG1UpVPgcQ/exec";
+    const CACHE_KEY = "armi_catalog_cache_v4";
+    const USER_SESSION_KEY = "armi_user_session_v1";
 
     let games = [];
-    let isAdmin = false;
+    let payments = [];
     let adminPassword = "";
+    let isAdmin = false;
+    let currentUser = JSON.parse(localStorage.getItem(USER_SESSION_KEY) || "null");
+    let ownedGameIds = [];
+    let myOrders = [];
+    let adminOrders = [];
     let alertResolver = null;
 
-    function showLoading(text = "กำลังโหลดข้อมูล...") {
-      document.getElementById("loadingText").textContent = text;
-      document.getElementById("loadingBackdrop").classList.add("open");
-    }
-
-    function hideLoading() {
-      document.getElementById("loadingBackdrop").classList.remove("open");
-    }
+    function showLoading(t = "กำลังโหลด...") { document.getElementById("loadingText").textContent = t; document.getElementById("loadingBackdrop").classList.add("open"); }
+    function hideLoading() { document.getElementById("loadingBackdrop").classList.remove("open"); }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function showPopup(message, { title = "NOTICE", type = "info", confirmText = "ตกลง", cancelText = null } = {}) {
       return new Promise(resolve => {
         alertResolver = resolve;
-        const box = document.getElementById("alertBox");
-        box.className = `alert-box ${type}`;
+        document.getElementById("alertBox").className = `alert-box ${type}`;
         document.getElementById("alertTitle").textContent = title;
         document.getElementById("alertMsg").innerHTML = message;
-
         const actions = document.getElementById("alertActions");
         actions.innerHTML = "";
-
         if (cancelText) {
-          const cancelBtn = document.createElement("button");
-          cancelBtn.className = "btn-pixel secondary";
-          cancelBtn.textContent = cancelText;
-          cancelBtn.onclick = () => closePopup(false);
-          actions.appendChild(cancelBtn);
+          const c = document.createElement("button"); c.className = "btn-pixel secondary"; c.textContent = cancelText;
+          c.onclick = () => finishPopup(false); actions.appendChild(c);
         }
-
-        const okBtn = document.createElement("button");
-        okBtn.className = `btn-pixel ${type === "success" ? "green" : ""}`;
-        okBtn.textContent = confirmText;
-        okBtn.onclick = () => closePopup(true);
-        actions.appendChild(okBtn);
-
+        const ok = document.createElement("button"); ok.className = `btn-pixel ${type === "success" ? "green" : ""}`; ok.textContent = confirmText;
+        ok.onclick = () => finishPopup(true); actions.appendChild(ok);
         document.getElementById("alertBackdrop").classList.add("open");
       });
     }
+    function finishPopup(r) { document.getElementById("alertBackdrop").classList.remove("open"); if (alertResolver) { const fn = alertResolver; alertResolver = null; fn(r); } }
 
-    function closePopup(result) {
-      document.getElementById("alertBackdrop").classList.remove("open");
-      if (alertResolver) {
-        const fn = alertResolver;
-        alertResolver = null;
-        fn(result);
-      }
+    function jsonpCall(params) {
+      return new Promise((resolve, reject) => {
+        const cb = "armi_rpc_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+        const s = document.createElement("script");
+        const timer = setTimeout(() => { cleanup(); reject(new Error("TIMEOUT")); }, 15000);
+        function cleanup() { clearTimeout(timer); delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
+        window[cb] = (data) => { cleanup(); resolve(data); };
+        s.onerror = () => { cleanup(); reject(new Error("NETWORK")); };
+        const q = new URLSearchParams({ ...params, callback: cb, t: Date.now() });
+        s.src = `${GAS_URL}?${q.toString()}`;
+        document.body.appendChild(s);
+      });
+    }
+
+    function rpc(payload) {
+      return jsonpCall({ action: "rpc", payload: encodeURIComponent(JSON.stringify(payload)) });
+    }
+
+    function isPaidGame(price) {
+      const p = String(price || "").trim().toLowerCase();
+      return p !== "" && p !== "ฟรี" && p !== "free" && p !== "0";
     }
 
     function formatDriveImg(url) {
       if (!url) return "";
-      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      return match && match[1] ? `https://lh3.googleusercontent.com/d/${match[1]}` : url;
+      const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m && m[1] ? `https://lh3.googleusercontent.com/d/${m[1]}` : url;
     }
 
     function getStatusBadge(status) {
@@ -708,87 +462,53 @@
       return list.join(" + ") || "-";
     }
 
-    function fetchGamesFromSheet() {
-      return new Promise(resolve => {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          try {
-            games = JSON.parse(cached);
-            renderGames();
-          } catch (_) {}
+    async function fetchCatalog() {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try { const d = JSON.parse(cached); games = d.games || []; payments = d.payments || []; renderGames(); } catch (_) {}
+      }
+      showLoading("กำลังดึงข้อมูลแคตตาล็อก...");
+      try {
+        const data = await jsonpCall({});
+        if (data.ok) {
+          games = data.games || [];
+          payments = data.payments || [];
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ games, payments }));
+          renderGames();
+          renderAdminPayments();
         }
-
-        showLoading("กำลังดึงรายชื่อเกมจากฐานข้อมูล...");
-        const cbName = "armi_cb_" + Date.now();
-        const script = document.createElement("script");
-        let done = false;
-
-        const finish = async (data, errMsg) => {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-          hideLoading();
-
-          if (data && data.ok) {
-            games = data.games || [];
-            localStorage.setItem(CACHE_KEY, JSON.stringify(games));
-            renderGames();
-          } else {
-            await showPopup(
-              errMsg || (data && data.error) || "เชื่อมต่อฐานข้อมูลไม่ได้ (ตรวจสอบลิงก์ /exec และสิทธิ์ Anyone ใน Apps Script ครับ)",
-              { title: "LOAD ERROR", type: "error" }
-            );
-          }
-          resolve();
-        };
-
-        const timer = setTimeout(() => {
-          finish(null, "โหลดข้อมูลนานเกินไปครับ ลองกดรีเฟรชหรือเช็ก Deployment ของ Apps Script");
-        }, 12000);
-
-        window[cbName] = (data) => finish(data);
-        script.onerror = () => finish(null, "ไม่พบปลายทาง Web App (404 หรือบล็อกการเชื่อมต่อ) ครับ");
-        script.src = `${GAS_URL}?callback=${cbName}&t=${Date.now()}`;
-        document.body.appendChild(script);
-      });
-    }
-
-    async function postToSheet(payload) {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        redirect: "follow",
-        body: JSON.stringify(payload)
-      });
-      const text = await res.text();
-      return JSON.parse(text);
+      } catch (_) {
+        if (!games.length) await showPopup("โหลดข้อมูลไม่สำเร็จครับ", { title: "LOAD ERROR", type: "error" });
+      } finally { hideLoading(); }
+      if (currentUser) await refreshUserState();
     }
 
     function renderGames() {
       const grid = document.getElementById("gameGrid");
       grid.innerHTML = games.map(g => {
         const badge = getStatusBadge(g.status);
-        const coverSrc = formatDriveImg(g.cover) || "https://via.placeholder.com/800x480/14141c/ff2a3c?text=NO+COVER";
+        const cover = formatDriveImg(g.cover) || "https://via.placeholder.com/800x480/14141c/ff2a3c?text=NO+COVER";
+        const paid = isPaidGame(g.price);
+        const owned = ownedGameIds.includes(g.id);
         return `
           <div class="game-card" onclick="openDetailModal('${g.id}')">
             <div class="card-cover-wrap">
-              <img src="${coverSrc}" alt="${g.name}" loading="lazy">
+              <img src="${cover}" alt="${g.name}" loading="lazy">
               <span class="status-badge ${badge.cls}">${badge.text}</span>
             </div>
             <div class="card-body">
               <div>
                 <div class="card-title">${g.name}</div>
-                <div class="card-version">${g.version || 'v1.0'} • ${(g.platforms || []).join(' / ') || 'ยังไม่ระบุ'}</div>
+                <div class="card-version">${g.version || "v1.0"} • ${(g.platforms || []).join(" / ") || "-"}</div>
               </div>
               <div>
                 <div class="card-footer">
-                  <span class="price-tag">${g.price || 'ฟรี'}</span>
-                  <span class="card-click-hint">ดูรายละเอียด ></span>
+                  <span class="price-tag">${g.price || "ฟรี"}</span>
+                  <span class="owned-tag">${paid ? (owned ? "เป็นเจ้าของแล้ว" : "ต้องสั่งซื้อ") : "เล่น/โหลดฟรี"}</span>
                 </div>
                 <div class="card-admin-actions" onclick="event.stopPropagation()">
                   <button class="btn-tiny" onclick="openEditGameModal('${g.id}')">แก้ไข</button>
-                  <button class="btn-tiny" onclick="deleteGame('${g.id}')" style="color:#ff6b78;">ลบ</button>
+                  <button class="btn-tiny" style="color:#ff6b78;" onclick="deleteGame('${g.id}')">ลบ</button>
                 </div>
               </div>
             </div>
@@ -801,190 +521,314 @@
       const g = games.find(x => x.id === id);
       if (!g) return;
       const badge = getStatusBadge(g.status);
-      const coverSrc = formatDriveImg(g.cover) || "https://via.placeholder.com/800x480/14141c/ff2a3c?text=NO+COVER";
-      const gpList = (g.gameplays || []).map(formatDriveImg).filter(Boolean);
+      const cover = formatDriveImg(g.cover) || "https://via.placeholder.com/800x480/14141c/ff2a3c?text=NO+COVER";
+      const gpHtml = (g.gameplays || []).map(formatDriveImg).filter(Boolean)
+        .map((src, i) => `<img src="${src}" alt="GP ${i+1}" onclick="document.getElementById('detailMainImg').src='${src}'">`).join("");
 
-      const gpHtml = gpList.length
-        ? `<div class="gameplay-grid">${gpList.map((src, i) => `<img src="${src}" alt="Gameplay ${i+1}" onclick="swapCoverPreview('${src}')">`).join("")}</div>`
-        : "";
+      const paid = isPaidGame(g.price);
+      const owned = ownedGameIds.includes(g.id);
+      let actionHtml = "";
+      if (!paid) {
+        actionHtml = g.link ? `<a href="${g.link}" target="_blank" class="btn-pixel green">ดาวน์โหลด / เล่นฟรี</a>` : "";
+      } else if (owned) {
+        actionHtml = g.link
+          ? `<a href="${g.link}" target="_blank" class="btn-pixel green">เป็นเจ้าของแล้ว • ดาวน์โหลดเกม</a>`
+          : `<span class="btn-pixel green">เป็นเจ้าของแล้ว (กำลังเตรียมลิงก์)</span>`;
+      } else {
+        actionHtml = `<button class="btn-pixel gold" onclick="openBuyModal('${g.id}')">กดสั่งซื้อ (${g.price})</button>`;
+      }
 
       document.getElementById("detailContent").innerHTML = `
-        <div class="modal-title">${g.name} <span style="font-size:11px; color:#9e9eb3;">${g.version || ''}</span></div>
-        <img id="detailMainImg" class="detail-main-cover" src="${coverSrc}" alt="Cover">
-        ${gpHtml}
+        <div class="modal-title">${g.name} <span style="font-size:11px;color:#9e9eb3;">${g.version || ""}</span></div>
+        <img id="detailMainImg" class="detail-main-cover" src="${cover}">
+        ${gpHtml ? `<div class="gameplay-grid">${gpHtml}</div>` : ""}
         <div class="spec-grid">
-          <div class="spec-item"><span class="spec-label">สถานะเกม</span>${badge.text}</div>
-          <div class="spec-item"><span class="spec-label">ราคา</span><strong style="color:#ffd166;">${g.price || 'ฟรี'}</strong></div>
-          <div class="spec-item"><span class="spec-label">แพลตฟอร์ม</span>${(g.platforms || []).join(', ') || '-'}</div>
-          <div class="spec-item"><span class="spec-label">สูตร AI ที่ใช้</span>${formatAiSummary(g)}</div>
+          <div class="spec-item"><small style="color:#9e9eb3;">สถานะ</small><br>${badge.text}</div>
+          <div class="spec-item"><small style="color:#9e9eb3;">ราคา</small><br><strong style="color:#ffd166;">${g.price || "ฟรี"}</strong></div>
+          <div class="spec-item"><small style="color:#9e9eb3;">แพลตฟอร์ม</small><br>${(g.platforms || []).join(", ") || "-"}</div>
+          <div class="spec-item"><small style="color:#9e9eb3;">สูตร AI</small><br>${formatAiSummary(g)}</div>
         </div>
-        <div style="margin-top:12px; line-height:1.75; font-size:14px;">
-          <strong style="color:#00f5d4;">รายละเอียด / แนวทางเกม:</strong><br>
-          ${(g.desc || '-').replace(/\n/g, '<br>')}
-        </div>
-        ${g.risk ? `<div class="risk-box"><strong>หมายเหตุความเสี่ยง:</strong> ${g.risk}</div>` : ''}
-        ${g.link ? `<div style="margin-top:16px;"><a href="${g.link}" target="_blank" class="btn-pixel" style="display:inline-block; text-decoration:none;">ไปที่หน้าเล่น / ดาวน์โหลด</a></div>` : ''}
+        <p style="line-height:1.7;margin-bottom:10px;">${(g.desc || "-").replace(/\n/g, "<br>")}</p>
+        ${g.risk ? `<p style="color:#ff8a95;font-size:13px;margin-bottom:12px;">ความเสี่ยง: ${g.risk}</p>` : ""}
+        <div style="margin-top:14px;">${actionHtml}</div>
       `;
       openModal("detailModal");
     }
 
-    function swapCoverPreview(src) {
-      const img = document.getElementById("detailMainImg");
-      if (img) img.src = src;
-    }
-
-    function openLoginModal() {
-      if (isAdmin) return;
-      document.getElementById("adminPassInput").value = "";
-      openModal("loginModal");
-    }
-
-    async function doLogin() {
-      const pass = document.getElementById("adminPassInput").value;
-      showLoading("กำลังตรวจสอบสิทธิ์แอดมิน...");
-      try {
-        const data = await postToSheet({ action: "verify", password: pass });
-        hideLoading();
-        if (data.ok && data.valid) {
-          isAdmin = true;
-          adminPassword = pass;
-          document.body.classList.add("is-admin");
-          document.getElementById("adminToolbar").classList.add("show");
-          document.getElementById("loginToggleBtn").textContent = "Admin ON";
-          document.getElementById("loginToggleBtn").classList.add("active");
-          closeModal("loginModal");
-          await showPopup("เข้าสู่ระบบแอดมินเรียบร้อยครับ", { title: "LOGIN SUCCESS", type: "success" });
-        } else {
-          await showPopup("รหัสผ่านไม่ถูกต้องครับ", { title: "AUTH FAILED", type: "error" });
-        }
-      } catch (_) {
-        hideLoading();
-        await showPopup("ตรวจสอบรหัสผ่านไม่ได้ชั่วคราวครับ", { title: "NETWORK ERROR", type: "error" });
+    // ===== User Auth & Ownership =====
+    function updateUserUI() {
+      const btn = document.getElementById("userAuthBtn");
+      const ordersBtn = document.getElementById("userOrdersBtn");
+      if (currentUser) {
+        btn.textContent = `@${currentUser.username}`;
+        btn.classList.add("active");
+        ordersBtn.style.display = "inline-block";
+        document.getElementById("userLoggedInBox").style.display = "block";
+        document.getElementById("currentUserLabel").textContent = `${currentUser.username} (${currentUser.userId})`;
+      } else {
+        btn.textContent = "บัญชีผู้เล่น";
+        btn.classList.remove("active");
+        ordersBtn.style.display = "none";
+        document.getElementById("userLoggedInBox").style.display = "none";
       }
     }
 
-    async function logout() {
-      isAdmin = false;
-      adminPassword = "";
-      document.body.classList.remove("is-admin");
-      document.getElementById("adminToolbar").classList.remove("show");
-      document.getElementById("loginToggleBtn").textContent = "Login";
-      document.getElementById("loginToggleBtn").classList.remove("active");
-      await showPopup("ออกจากระบบแอดมินแล้วครับ", { title: "LOGGED OUT", type: "info" });
+    function openUserAuthModal() { updateUserUI(); openModal("userAuthModal"); }
+
+    async function doUserAuth(action) {
+      const username = document.getElementById("uNameInput").value.trim();
+      const password = document.getElementById("uPassInput").value;
+      showLoading("กำลังดำเนินการ...");
+      try {
+        const res = await rpc({ action, username, password });
+        hideLoading();
+        if (!res.ok) return showPopup(res.error, { title: "AUTH ERROR", type: "error" });
+        currentUser = res.user;
+        ownedGameIds = res.ownedGameIds || [];
+        myOrders = res.orders || [];
+        localStorage.setItem(USER_SESSION_KEY, JSON.stringify(currentUser));
+        updateUserUI();
+        renderGames();
+        closeModal("userAuthModal");
+        await showPopup(`ยินดีต้อนรับ @${currentUser.username}`, { title: "SUCCESS", type: "success" });
+      } catch (_) { hideLoading(); showPopup("เชื่อมต่อไม่ได้ครับ", { title: "ERROR", type: "error" }); }
     }
 
-    function openAddGameModal() {
-      document.getElementById("gameFormTitle").textContent = "+ เพิ่มเกมใหม่";
-      document.getElementById("gameForm").reset();
-      document.getElementById("editGameId").value = "";
-      openModal("gameFormModal");
+    function userLogout() {
+      currentUser = null; ownedGameIds = []; myOrders = [];
+      localStorage.removeItem(USER_SESSION_KEY);
+      updateUserUI(); renderGames(); closeModal("userAuthModal");
     }
 
-    function openEditGameModal(id) {
-      const g = games.find(x => x.id === id);
+    async function refreshUserState() {
+      if (!currentUser) return;
+      try {
+        const res = await rpc({ action: "getUserState", userId: currentUser.userId });
+        if (res.ok) { ownedGameIds = res.ownedGameIds || []; myOrders = res.orders || []; renderGames(); }
+      } catch (_) {}
+    }
+
+    function openMyOrdersModal() {
+      const rows = myOrders.map(o => `
+        <tr>
+          <td>${o.gameName}</td><td>${o.price || "-"}</td>
+          <td>${o.status === "approved" ? '<strong style="color:#06d6a0;">ปลดล็อคแล้ว</strong>' : o.status === "rejected" ? '<span style="color:#ff6b78;">ไม่ผ่าน</span>' : '<span style="color:#ffd166;">รอตรวจสลิป</span>'}</td>
+        </tr>`).join("") || '<tr><td colspan="3">ยังไม่มีรายการสั่งซื้อ</td></tr>';
+      document.getElementById("myOrdersContent").innerHTML = `<table class="admin-table"><thead><tr><th>เกม</th><th>ราคา</th><th>สถานะ</th></tr></thead><tbody>${rows}</tbody></table>`;
+      openModal("myOrdersModal");
+    }
+
+    function openBuyModal(gameId) {
+      if (!currentUser) {
+        closeModal("detailModal");
+        openUserAuthModal();
+        showPopup("กรุณาล็อกอินหรือสมัครบัญชีผู้เล่นก่อนสั่งซื้อครับ", { title: "LOGIN REQUIRED", type: "info" });
+        return;
+      }
+      const g = games.find(x => x.id === gameId);
       if (!g) return;
-      document.getElementById("gameFormTitle").textContent = "แก้ไขข้อมูลเกม";
+      closeModal("detailModal");
+      document.getElementById("buyGameId").value = g.id;
+      document.getElementById("buyGameSummary").innerHTML = `เกม: <strong>${g.name}</strong> • ราคา: <strong>${g.price}</strong> • ผู้ซื้อ: <strong>@${currentUser.username}</strong>`;
+      document.getElementById("buyPaymentMethods").innerHTML = payments.map(p => `
+        <div class="payment-card">
+          <strong>${p.label}</strong> — ${p.bankName || ""} <code>${p.accountNo}</code> (${p.accountName})
+          ${p.note ? `<div style="font-size:12px;color:#9e9eb3;">${p.note}</div>` : ""}
+          ${p.qrUrl ? `<img src="${formatDriveImg(p.qrUrl)}" alt="QR">` : ""}
+        </div>
+      `).join("") || '<p style="margin-bottom:10px;color:#9e9eb3;">ยังไม่ได้ตั้งค่า QR / เลขบัญชีในระบบแอดมิน</p>';
+      document.getElementById("buySlipUrl").value = "";
+      document.getElementById("buyNote").value = "";
+      openModal("buyModal");
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      showLoading("กำลังส่งคำสั่งซื้อและสลิป...");
+      try {
+        const res = await rpc({
+          action: "submitOrder",
+          userId: currentUser.userId,
+          username: currentUser.username,
+          gameId: document.getElementById("buyGameId").value,
+          slipUrl: document.getElementById("buySlipUrl").value.trim(),
+          note: document.getElementById("buyNote").value.trim()
+        });
+        hideLoading();
+        if (!res.ok) return showPopup(res.error, { title: "FAILED", type: "error" });
+        closeModal("buyModal");
+        await refreshUserState();
+        await showPopup("ส่งสลิปเรียบร้อยครับ รอแอดมินตรวจสอบและปลดล็อคในบัญชี", { title: "SENT", type: "success" });
+      } catch (_) { hideLoading(); showPopup("ส่งคำสั่งซื้อไม่สำเร็จครับ", { title: "ERROR", type: "error" }); }
+    }
+
+    // ===== Admin =====
+    function openAdminLoginModal() { document.getElementById("adminPassInput").value = ""; openModal("adminLoginModal"); }
+
+    async function doAdminLogin() {
+      const pass = document.getElementById("adminPassInput").value;
+      showLoading("กำลังตรวจรหัสแอดมิน...");
+      try {
+        const res = await rpc({ action: "verify", password: pass });
+        hideLoading();
+        if (res.ok && res.valid) {
+          isAdmin = true; adminPassword = pass;
+          document.body.classList.add("is-admin");
+          document.getElementById("adminPanel").classList.add("show");
+          document.getElementById("adminLoginBtn").textContent = "Admin ON";
+          document.getElementById("adminLoginBtn").classList.add("active");
+          closeModal("adminLoginModal");
+          await loadAdminOrders();
+        } else { showPopup("รหัสผ่านไม่ถูกต้องครับ", { title: "AUTH FAILED", type: "error" }); }
+      } catch (_) { hideLoading(); showPopup("ตรวจสอบไม่ได้ครับ", { title: "ERROR", type: "error" }); }
+    }
+
+    function adminLogout() {
+      isAdmin = false; adminPassword = "";
+      document.body.classList.remove("is-admin");
+      document.getElementById("adminPanel").classList.remove("show");
+      document.getElementById("adminLoginBtn").textContent = "Admin";
+      document.getElementById("adminLoginBtn").classList.remove("active");
+    }
+
+    function switchAdminTab(tab) {
+      ["games", "orders", "payments"].forEach(t => {
+        document.getElementById("adminTab" + t[0].toUpperCase() + t.slice(1)).style.display = t === tab ? "block" : "none";
+        document.getElementById("tab" + t[0].toUpperCase() + t.slice(1) + "Btn").classList.toggle("active", t === tab);
+      });
+      if (tab === "orders") loadAdminOrders();
+      if (tab === "payments") renderAdminPayments();
+    }
+
+    async function loadAdminOrders() {
+      const res = await rpc({ action: "listOrders", password: adminPassword });
+      if (!res.ok) return;
+      adminOrders = res.orders || [];
+      document.getElementById("adminOrdersBody").innerHTML = adminOrders.map(o => `
+        <tr>
+          <td>@${o.username}<br><small style="color:#9e9eb3;">${o.userId}</small></td>
+          <td>${o.gameName}</td><td>${o.price || "-"}</td>
+          <td><a href="${o.slipUrl}" target="_blank" style="color:#00f5d4;">ดูสลิป</a></td>
+          <td>${o.status}</td>
+          <td>
+            <button class="btn-tiny" style="color:#06d6a0;" onclick="setOrderStatus('${o.orderId}','approved')">ปลดล็อค</button>
+            <button class="btn-tiny" style="color:#ff6b78;" onclick="setOrderStatus('${o.orderId}','rejected')">ปฏิเสธ</button>
+          </td>
+        </tr>
+      `).join("") || '<tr><td colspan="6">ไม่มีคำสั่งซื้อ</td></tr>';
+    }
+
+    async function setOrderStatus(orderId, status) {
+      showLoading("กำลังอัปเดตสถานะ...");
+      const res = await rpc({ action: "setOrderStatus", password: adminPassword, orderId, status });
+      hideLoading();
+      if (res.ok) { adminOrders = res.orders || []; loadAdminOrders(); showPopup("อัปเดตสิทธิ์เรียบร้อยครับ", { title: "UPDATED", type: "success" }); }
+    }
+
+    function renderAdminPayments() {
+      const el = document.getElementById("adminPaymentsList");
+      if (!el) return;
+      el.innerHTML = payments.map(p => `
+        <div class="payment-card">
+          <strong>${p.label}</strong> • ${p.bankName} ${p.accountNo} (${p.accountName})
+          <div style="margin-top:8px;display:flex;gap:6px;">
+            <button class="btn-tiny" onclick="openPaymentFormModal('${p.id}')">แก้ไข</button>
+            <button class="btn-tiny" style="color:#ff6b78;" onclick="deletePayment('${p.id}')">ลบ</button>
+          </div>
+        </div>
+      `).join("") || "<p>ยังไม่มีช่องทางรับเงิน</p>";
+    }
+
+    function openPaymentFormModal(id) {
+      const p = payments.find(x => x.id === id) || {};
+      document.getElementById("payId").value = p.id || "";
+      document.getElementById("payLabel").value = p.label || "";
+      document.getElementById("payBank").value = p.bankName || "";
+      document.getElementById("payAccNo").value = p.accountNo || "";
+      document.getElementById("payAccName").value = p.accountName || "";
+      document.getElementById("payQr").value = p.qrUrl || "";
+      document.getElementById("payNote").value = p.note || "";
+      openModal("paymentFormModal");
+    }
+
+    async function savePayment(e) {
+      e.preventDefault();
+      showLoading("กำลังบันทึกช่องทางรับเงิน...");
+      const res = await rpc({
+        action: "upsertPayment", password: adminPassword,
+        payment: {
+          id: document.getElementById("payId").value,
+          label: document.getElementById("payLabel").value.trim(),
+          bankName: document.getElementById("payBank").value.trim(),
+          accountNo: document.getElementById("payAccNo").value.trim(),
+          accountName: document.getElementById("payAccName").value.trim(),
+          qrUrl: document.getElementById("payQr").value.trim(),
+          note: document.getElementById("payNote").value.trim()
+        }
+      });
+      hideLoading();
+      if (res.ok) { payments = res.payments || []; renderAdminPayments(); closeModal("paymentFormModal"); showPopup("บันทึกแล้วครับ", { title: "SAVED", type: "success" }); }
+    }
+
+    async function deletePayment(id) {
+      if (!await showPopup("ลบช่องทางรับเงินนี้ใช่ไหมครับ?", { title: "CONFIRM", type: "error", confirmText: "ลบ", cancelText: "ยกเลิก" })) return;
+      showLoading("กำลังลบ...");
+      const res = await rpc({ action: "deletePayment", password: adminPassword, id });
+      hideLoading();
+      if (res.ok) { payments = res.payments || []; renderAdminPayments(); }
+    }
+
+    function openAddGameModal() { document.getElementById("gameForm").reset(); document.getElementById("editGameId").value = ""; document.getElementById("gameFormTitle").textContent = "+ เพิ่มเกมใหม่"; openModal("gameFormModal"); }
+    function openEditGameModal(id) {
+      const g = games.find(x => x.id === id); if (!g) return;
+      document.getElementById("gameFormTitle").textContent = "แก้ไขเกม";
       document.getElementById("editGameId").value = g.id;
-      document.getElementById("fName").value = g.name || "";
-      document.getElementById("fVersion").value = g.version || "";
-      document.getElementById("fStatus").value = g.status || "dev";
-      document.getElementById("fPrice").value = g.price || "ฟรี";
-      document.getElementById("fAiCustom").value = g.aiCustom || "";
-      document.getElementById("fCover").value = g.cover || "";
-
+      document.getElementById("fName").value = g.name || ""; document.getElementById("fVersion").value = g.version || "";
+      document.getElementById("fStatus").value = g.status || "dev"; document.getElementById("fPrice").value = g.price || "";
+      document.getElementById("fAiCustom").value = g.aiCustom || ""; document.getElementById("fCover").value = g.cover || "";
       const gps = g.gameplays || [];
-      document.getElementById("fGp1").value = gps[0] || "";
-      document.getElementById("fGp2").value = gps[1] || "";
-      document.getElementById("fGp3").value = gps[2] || "";
-      document.getElementById("fGp4").value = gps[3] || "";
-
-      document.getElementById("fDesc").value = g.desc || "";
-      document.getElementById("fRisk").value = g.risk || "";
-      document.getElementById("fLink").value = g.link || "";
-
-      document.querySelectorAll('#fPlatforms input[type="checkbox"]').forEach(cb => {
-        cb.checked = (g.platforms || []).includes(cb.value);
-      });
-      document.querySelectorAll('#fAiChecks input[type="checkbox"]').forEach(cb => {
-        cb.checked = (g.aiChecks || []).includes(cb.value);
-      });
+      ["fGp1","fGp2","fGp3","fGp4"].forEach((k, i) => document.getElementById(k).value = gps[i] || "");
+      document.getElementById("fDesc").value = g.desc || ""; document.getElementById("fRisk").value = g.risk || ""; document.getElementById("fLink").value = g.link || "";
+      document.querySelectorAll('#fPlatforms input').forEach(cb => cb.checked = (g.platforms || []).includes(cb.value));
+      document.querySelectorAll('#fAiChecks input').forEach(cb => cb.checked = (g.aiChecks || []).includes(cb.value));
       openModal("gameFormModal");
     }
 
     async function saveGame(e) {
       e.preventDefault();
       const id = document.getElementById("editGameId").value;
-      const platforms = Array.from(document.querySelectorAll('#fPlatforms input:checked')).map(cb => cb.value);
-      const aiChecks = Array.from(document.querySelectorAll('#fAiChecks input:checked')).map(cb => cb.value);
-      const gameplays = [
-        document.getElementById("fGp1").value.trim(),
-        document.getElementById("fGp2").value.trim(),
-        document.getElementById("fGp3").value.trim(),
-        document.getElementById("fGp4").value.trim()
-      ].filter(Boolean).slice(0, 4);
-
       const gameObj = {
         id: id || "game-" + Date.now(),
         name: document.getElementById("fName").value.trim(),
         version: document.getElementById("fVersion").value.trim(),
         status: document.getElementById("fStatus").value,
-        price: document.getElementById("fPrice").value.trim() || "ฟรี",
-        platforms,
-        aiChecks,
+        price: document.getElementById("fPrice").value.trim(),
+        platforms: Array.from(document.querySelectorAll('#fPlatforms input:checked')).map(c => c.value),
+        aiChecks: Array.from(document.querySelectorAll('#fAiChecks input:checked')).map(c => c.value),
         aiCustom: document.getElementById("fAiCustom").value.trim(),
         cover: document.getElementById("fCover").value.trim(),
-        gameplays,
+        gameplays: ["fGp1","fGp2","fGp3","fGp4"].map(k => document.getElementById(k).value.trim()).filter(Boolean).slice(0,4),
         desc: document.getElementById("fDesc").value.trim(),
         risk: document.getElementById("fRisk").value.trim(),
         link: document.getElementById("fLink").value.trim()
       };
-
-      showLoading("กำลังบันทึกข้อมูลเกมลง Google Sheet...");
-      try {
-        const res = await postToSheet({ action: "upsert", password: adminPassword, game: gameObj });
-        hideLoading();
-        if (!res.ok) {
-          await showPopup(res.error || "บันทึกไม่สำเร็จครับ", { title: "SAVE FAILED", type: "error" });
-          return;
-        }
-        closeModal("gameFormModal");
-        await fetchGamesFromSheet();
-        await showPopup("บันทึกข้อมูลเกมเรียบร้อยแล้วครับ", { title: "SAVED", type: "success" });
-      } catch (_) {
-        hideLoading();
-        await showPopup("เกิดข้อผิดพลาดระหว่างบันทึกข้อมูลครับ", { title: "NETWORK ERROR", type: "error" });
-      }
+      showLoading("กำลังบันทึกเกม...");
+      const res = await rpc({ action: "upsert", password: adminPassword, game: gameObj });
+      hideLoading();
+      if (res.ok) { closeModal("gameFormModal"); await fetchCatalog(); showPopup("บันทึกเกมแล้วครับ", { title: "SAVED", type: "success" }); }
+      else showPopup(res.error || "บันทึกไม่สำเร็จ", { title: "ERROR", type: "error" });
     }
 
     async function deleteGame(id) {
-      const confirmed = await showPopup("ต้องการลบเกมนี้ออกจากฐานข้อมูลใช่ไหมครับ?", {
-        title: "CONFIRM DELETE",
-        type: "error",
-        confirmText: "ลบเกม",
-        cancelText: "ยกเลิก"
-      });
-      if (!confirmed) return;
-
-      showLoading("กำลังลบข้อมูลเกม...");
-      try {
-        const res = await postToSheet({ action: "delete", password: adminPassword, id });
-        hideLoading();
-        if (!res.ok) {
-          await showPopup(res.error || "ลบไม่สำเร็จครับ", { title: "DELETE FAILED", type: "error" });
-          return;
-        }
-        await fetchGamesFromSheet();
-        await showPopup("ลบเกมออกจากฐานข้อมูลเรียบร้อยครับ", { title: "DELETED", type: "success" });
-      } catch (_) {
-        hideLoading();
-        await showPopup("เกิดข้อผิดพลาดระหว่างลบข้อมูลครับ", { title: "NETWORK ERROR", type: "error" });
-      }
+      if (!await showPopup("ลบเกมนี้ใช่ไหมครับ?", { title: "CONFIRM", type: "error", confirmText: "ลบ", cancelText: "ยกเลิก" })) return;
+      showLoading("กำลังลบเกม...");
+      const res = await rpc({ action: "delete", password: adminPassword, id });
+      hideLoading();
+      if (res.ok) { await fetchCatalog(); showPopup("ลบเกมแล้วครับ", { title: "DELETED", type: "success" }); }
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-    fetchGamesFromSheet();
+    updateUserUI();
+    fetchCatalog();
   </script>
 </body>
 </html>
