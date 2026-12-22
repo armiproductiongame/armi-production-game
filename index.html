@@ -8,166 +8,86 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-dark: #09090d;
-      --bg-panel: #14141c;
-      --accent-red: #ff2a3c;
-      --accent-gold: #ffd166;
-      --accent-green: #06d6a0;
-      --accent-cyan: #00f5d4;
-      --text-main: #f5f5f8;
-      --text-muted: #9e9eb3;
-      --border-pixel: #343447;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg-dark); color: var(--text-main);
-      font-family: 'Kanit', sans-serif; min-height: 100vh; padding-bottom: 70px; overflow-x: hidden;
-    }
-    .rgb-bg {
-      position: fixed; inset: 0; z-index: -2; pointer-events: none;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(255,42,60,.14), transparent 35%),
-        radial-gradient(circle at 85% 30%, rgba(0,229,255,.13), transparent 35%),
-        radial-gradient(circle at 50% 85%, rgba(168,85,247,.14), transparent 40%), var(--bg-dark);
-    }
-    .rgb-lines {
-      position: fixed; inset: -20%; z-index: -1; pointer-events: none; opacity: .28;
-      background: repeating-linear-gradient(115deg, transparent 0 68px, rgba(255,42,60,.45) 70px, rgba(255,209,102,.35) 74px, rgba(0,245,212,.45) 78px, rgba(139,92,246,.45) 82px, transparent 84px 190px);
-      animation: rgbSweep 14s linear infinite;
-    }
-    @keyframes rgbSweep {
-      0% { transform: translate3d(-12%,-6%,0); }
-      50% { transform: translate3d(10%,6%,0); }
-      100% { transform: translate3d(-12%,-6%,0); }
-    }
-    header {
-      position: relative; text-align: center; padding: 46px 20px 30px;
-      background: linear-gradient(180deg, rgba(22,10,16,.92), rgba(9,9,13,.72));
-      border-bottom: 3px solid transparent;
-      border-image: linear-gradient(90deg,#ff2a3c,#ffd166,#00f5d4,#8b5cf6,#ff2a3c) 1;
-    }
-    .top-bar-actions { position: absolute; top: 14px; right: 16px; display: flex; gap: 8px; flex-wrap: wrap; z-index: 20; }
-    .btn-tiny {
-      font-family: 'Kanit', sans-serif; font-size: 12px; padding: 5px 11px;
-      background: rgba(25,25,36,.95); color: var(--text-muted); border: 2px solid var(--border-pixel); cursor: pointer;
-    }
-    .btn-tiny:hover { color: #fff; border-color: var(--accent-cyan); }
-    .btn-tiny.active { background: var(--accent-red); color: #fff; border-color: #fff; }
-    .logo-title {
-      font-family: 'Press Start 2P', monospace; font-size: clamp(18px,4vw,34px);
-      color: #fff; text-shadow: 0 0 14px rgba(255,42,60,.75), 4px 4px 0 #000; line-height: 1.5;
-    }
-    .logo-sub {
-      margin-top: 12px; font-size: 13px; letter-spacing: 2px; font-weight: 600;
-      background: linear-gradient(90deg,#ff2a3c,#ffd166,#00f5d4,#a855f7,#ff2a3c);
-      background-size: 250% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      animation: textRgb 6s linear infinite;
-    }
-    @keyframes textRgb { to { background-position: 250% center; } }
-
-    .container { max-width: 1140px; margin: 0 auto; padding: 26px 16px; }
-    .intro-box {
-      position: relative; background: rgba(20,20,28,.9); border: 2px solid var(--border-pixel);
-      box-shadow: 6px 6px 0 #000; padding: 18px 22px; margin-bottom: 24px; line-height: 1.75;
-    }
-    .intro-box::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg,#ff2a3c,#ffd166,#00f5d4); }
-    .intro-box strong { color: var(--accent-gold); }
-
-    .status-bar {
-      font-size: 12px; color: var(--text-muted); margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .section-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .section-title { font-family: 'Press Start 2P', monospace; font-size: 14px; color: var(--accent-cyan); }
-
-    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 22px; }
-    .game-card {
-      background: rgba(27,27,38,.92); border: 2px solid var(--border-pixel); box-shadow: 6px 6px 0 #000;
-      cursor: pointer; transition: .14s; display: flex; flex-direction: column; overflow: hidden;
-    }
-    .game-card:hover { transform: translate(-3px,-4px); border-color: var(--accent-cyan); }
-    .card-cover-wrap { position: relative; width: 100%; aspect-ratio: 16/10; background: #0d0d13; border-bottom: 2px solid var(--border-pixel); }
-    .card-cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .status-badge { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; padding: 3px 9px; border: 2px solid #000; }
-    .status-ready { background: var(--accent-green); color: #000; }
-    .status-dev { background: var(--accent-gold); color: #000; }
-    .status-both { background: linear-gradient(90deg,var(--accent-green),var(--accent-gold)); color: #000; }
-    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-    .card-version { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; }
-    .price-tag { font-weight: 700; font-size: 14px; color: var(--accent-gold); }
-    .owned-tag { font-size: 11px; color: var(--accent-green); font-weight: 700; }
-
-    .btn-pixel {
-      font-family: 'Kanit', sans-serif; font-size: 14px; font-weight: 600; padding: 9px 16px;
-      border: 2px solid #fff; background: var(--accent-red); color: #fff; box-shadow: 3px 3px 0 #000; cursor: pointer;
-      text-decoration: none; display: inline-block;
-    }
-    .btn-pixel.secondary { background: #2a2a3a; border-color: var(--border-pixel); }
-    .btn-pixel.green { background: #05a87e; }
-    .btn-pixel.gold { background: #d49b1a; color: #000; }
-
-    .admin-panel {
-      display: none; background: rgba(24,18,28,.96); border: 2px dashed var(--accent-cyan);
-      padding: 16px; margin-bottom: 22px;
-    }
-    .admin-panel.show { display: block; }
-    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
-    .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .admin-table th, .admin-table td { border: 1px solid var(--border-pixel); padding: 8px; text-align: left; }
-    .admin-table th { background: #0e0e15; color: var(--accent-cyan); }
-
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.84);
-      z-index: 1000; justify-content: center; align-items: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--bg-panel); border: 3px solid var(--accent-cyan); box-shadow: 8px 8px 0 #000;
-      width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; padding: 22px; position: relative;
-    }
-    .modal-box.small { max-width: 420px; }
-    .modal-close {
-      position: absolute; top: 12px; right: 12px; background: var(--accent-red); color: #fff;
-      border: 2px solid #000; width: 30px; height: 30px; font-weight: bold; cursor: pointer;
-    }
-    .modal-title { font-family: 'Press Start 2P', monospace; font-size: 13px; color: var(--accent-gold); margin-bottom: 16px; padding-right: 36px; line-height: 1.5; }
-
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 13px; color: var(--accent-gold); margin-bottom: 4px; }
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 8px 10px; background: #0d0d13; border: 2px solid var(--border-pixel); color: #fff; font-family: 'Kanit', sans-serif;
-    }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
-    .checkbox-group { display: flex; flex-wrap: wrap; gap: 12px; background: #0d0d13; padding: 9px; border: 2px solid var(--border-pixel); }
-    .checkbox-group label { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; cursor: pointer; }
-
-    .detail-main-cover { width: 100%; aspect-ratio: 16/9; object-fit: cover; border: 2px solid var(--border-pixel); margin-bottom: 10px; }
-    .gameplay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 8px; margin-bottom: 14px; }
-    .gameplay-grid img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border: 2px solid var(--border-pixel); cursor: pointer; }
-    .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 10px; margin: 12px 0; }
-    .spec-item { background: #0f0f16; border: 2px solid var(--border-pixel); padding: 10px; font-size: 13px; }
-    .payment-card { background: #0f0f16; border: 2px solid var(--accent-gold); padding: 12px; margin-bottom: 10px; }
-    .payment-card img { max-width: 220px; width: 100%; display: block; margin-top: 8px; border: 2px solid var(--border-pixel); }
-
-    #alertBackdrop { z-index: 2500; }
-    .alert-box { background: var(--bg-panel); border: 3px solid var(--accent-gold); max-width: 420px; width: 100%; padding: 22px; text-align: center; }
-    .alert-box.error { border-color: var(--accent-red); }
-    .alert-box.success { border-color: var(--accent-green); }
-    .alert-title { font-family: 'Press Start 2P', monospace; font-size: 12px; color: var(--accent-gold); margin-bottom: 10px; }
-    .alert-msg { margin-bottom: 16px; line-height: 1.6; }
-    .alert-actions { display: flex; gap: 10px; justify-content: center; }
-
-    #loadingBackdrop { display: none; position: fixed; inset: 0; background: rgba(5,5,10,.82); z-index: 3000; justify-content: center; align-items: center; }
-    #loadingBackdrop.open { display: flex; }
-    .loading-card { background: var(--bg-panel); border: 3px solid var(--accent-cyan); padding: 24px 30px; text-align: center; }
-    .pixel-spinner { width: 40px; height: 40px; margin: 0 auto 12px; border: 5px solid #282838; border-top-color: var(--accent-cyan); animation: spin .8s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .card-admin-actions { display: none; gap: 6px; margin-top: 8px; }
-    body.is-admin .card-admin-actions { display: flex; }
+    :root{--ink:#120c24;--panel:#1f1640;--panel2:#2a1d57;--line:#5b46a8;--cream:#fff1d0;--sun:#ffb703;--coral:#ff5d73;--mint:#5eead4;--muted:#a79bd1;--bc:var(--line);
+      --accent-red:var(--coral);--accent-gold:var(--sun);--accent-green:#34d399;--accent-cyan:var(--mint);--text-muted:var(--muted);--border-pixel:var(--line);--bg-panel:var(--panel)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--ink);color:var(--cream);font-family:'Kanit',sans-serif;min-height:100vh;padding-bottom:70px;overflow-x:hidden}
+    .rgb-bg{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#0d0820,#241450 70%,#3a1f5c)}
+    .rgb-lines{position:fixed;left:0;top:0;width:4px;height:4px;z-index:-1;background:#fff;animation:tw 3s steps(2) infinite;box-shadow:120px 80px #fff,340px 40px var(--sun),560px 150px #fff,780px 60px var(--mint),1010px 120px #fff,1240px 30px var(--sun),1500px 90px #fff,1760px 160px var(--mint),210px 300px #fff,640px 380px var(--sun),1130px 340px #fff,1620px 420px #fff,90px 560px var(--mint),880px 600px #fff,1400px 640px var(--sun)}
+    @keyframes tw{50%{opacity:.35}}
+    header{position:relative;text-align:center;padding:52px 20px 40px}
+    header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(90deg,#34d399 0 16px,#10b981 16px 32px);border-top:4px solid #065f46}
+    .top-bar-actions{position:absolute;top:14px;right:16px;display:flex;gap:10px;flex-wrap:wrap;z-index:20}
+    .btn-tiny{font-family:'Kanit',sans-serif;font-size:13px;padding:5px 12px;background:var(--panel);color:var(--cream);border:0;cursor:pointer;box-shadow:0 -3px 0 var(--bc),0 3px 0 var(--bc),-3px 0 0 var(--bc),3px 0 0 var(--bc)}
+    .btn-tiny:hover{--bc:var(--mint);color:var(--mint)}
+    .btn-tiny.active{background:var(--coral);color:#fff;--bc:var(--cream)}
+    .logo-title{font-family:'Press Start 2P',monospace;font-size:clamp(18px,4.2vw,36px);color:var(--cream);line-height:1.6;text-shadow:4px 4px 0 var(--coral),8px 8px 0 #000}
+    .logo-sub{margin-top:18px;font-size:14px;letter-spacing:1px;color:var(--mint)}
+    .container{max-width:1140px;margin:0 auto;padding:30px 20px}
+    .intro-box{background:var(--panel);padding:18px 22px;margin:0 4px 32px;line-height:1.8;--bc:var(--sun);box-shadow:0 -4px 0 var(--bc),0 4px 0 var(--bc),-4px 0 0 var(--bc),4px 0 0 var(--bc),10px 10px 0 rgba(0,0,0,.4)}
+    .intro-box strong{color:var(--sun)}
+    .status-bar{font-size:13px;color:var(--muted);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .section-bar{margin-bottom:22px}
+    .section-title{font-family:'Press Start 2P',monospace;font-size:14px;color:var(--sun)}
+    .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:34px 28px;padding:0 6px}
+    .game-card{background:var(--panel);cursor:pointer;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -4px 0 var(--bc),0 4px 0 var(--bc),-4px 0 0 var(--bc),4px 0 0 var(--bc),10px 10px 0 rgba(0,0,0,.4);transition:transform .12s steps(3)}
+    .game-card:hover{--bc:var(--mint);transform:translate(-3px,-5px)}
+    .card-cover-wrap{position:relative;aspect-ratio:16/10;background:#0d0820;image-rendering:pixelated}
+    .card-cover-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+    .status-badge{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 10px;color:#000;box-shadow:0 0 0 3px #000}
+    .status-ready{background:#34d399}.status-dev{background:var(--sun)}.status-both{background:linear-gradient(90deg,#34d399,var(--sun))}
+    .card-body{padding:16px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px;border-top:4px solid var(--bc)}
+    .card-title{font-size:18px;font-weight:700}.card-version{font-size:13px;color:var(--muted)}
+    .card-footer{display:flex;justify-content:space-between;align-items:center}
+    .price-tag{font-weight:700;font-size:16px;color:var(--sun)}.owned-tag{font-size:12px;color:#34d399;font-weight:600}
+    .btn-pixel{font-family:'Kanit',sans-serif;font-size:15px;font-weight:600;padding:9px 18px;border:0;background:var(--coral);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;margin:3px;box-shadow:0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000,0 6px 0 3px rgba(0,0,0,.5);transition:transform .08s}
+    .btn-pixel:active{transform:translateY(4px);box-shadow:0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000}
+    .btn-pixel.secondary{background:var(--panel2)}.btn-pixel.green{background:#10b981}.btn-pixel.gold{background:var(--sun);color:#1a1000}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+    .admin-panel{display:none;background:var(--panel2);padding:18px;margin:0 4px 30px;--bc:var(--mint);box-shadow:0 -4px 0 var(--bc),0 4px 0 var(--bc),-4px 0 0 var(--bc),4px 0 0 var(--bc)}
+    .admin-panel.show{display:block}
+    .admin-tabs{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 18px}
+    .admin-table{width:100%;border-collapse:collapse;font-size:14px}
+    .admin-table th,.admin-table td{border-bottom:2px solid var(--line);padding:10px;text-align:left}
+    .admin-table th{color:var(--mint)}
+    .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(8,4,20,.86);z-index:1000;justify-content:center;align-items:center;padding:20px}
+    .modal-backdrop.open{display:flex}
+    .modal-box{background:var(--panel);width:100%;max-width:780px;max-height:88vh;overflow-y:auto;padding:26px;position:relative;--bc:var(--mint);box-shadow:0 -4px 0 var(--bc),0 4px 0 var(--bc),-4px 0 0 var(--bc),4px 0 0 var(--bc),12px 12px 0 rgba(0,0,0,.5)}
+    .modal-box.small{max-width:430px}
+    .modal-close{position:absolute;top:12px;right:14px;background:var(--coral);color:#fff;border:0;width:32px;height:32px;font-weight:700;cursor:pointer;box-shadow:0 0 0 3px #000}
+    .modal-title{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--sun);margin-bottom:20px;padding-right:40px;line-height:1.7}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:14px;color:var(--sun);margin-bottom:6px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;background:#120c24;border:0;color:var(--cream);font-family:'Kanit',sans-serif;font-size:15px;box-shadow:0 0 0 3px var(--line)}
+    .form-group textarea{min-height:100px;resize:vertical}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:560px){.form-row{grid-template-columns:1fr}.top-bar-actions{position:static;justify-content:center;margin-bottom:18px}}
+    .checkbox-group{display:flex;flex-wrap:wrap;gap:14px;background:#120c24;padding:12px;box-shadow:0 0 0 3px var(--line)}
+    .checkbox-group label{display:flex;align-items:center;gap:6px;margin:0;color:var(--cream);cursor:pointer}
+    .detail-main-cover{width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 4px var(--line);margin:4px 0 14px;display:block}
+    .gameplay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:6px 0 18px}
+    .gameplay-grid img{width:100%;aspect-ratio:16/10;object-fit:cover;cursor:pointer;box-shadow:0 0 0 3px var(--line)}
+    .gameplay-grid img:hover{box-shadow:0 0 0 3px var(--mint)}
+    .spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:14px 0 18px}
+    .spec-item{background:#120c24;padding:12px;font-size:14px;box-shadow:0 0 0 3px var(--line)}
+    .payment-card{background:#120c24;padding:14px;margin-bottom:14px;box-shadow:0 0 0 3px var(--sun)}
+    .payment-card img{max-width:220px;width:100%;display:block;margin-top:10px}
+    .err-box{grid-column:1/-1;background:var(--panel);padding:20px;line-height:1.8;--bc:var(--coral);box-shadow:0 -4px 0 var(--bc),0 4px 0 var(--bc),-4px 0 0 var(--bc),4px 0 0 var(--bc)}
+    .err-box ol{margin:8px 0 14px 22px;color:var(--muted)}
+    #alertBackdrop{z-index:2500}
+    .alert-box{background:var(--panel);max-width:430px;width:100%;padding:24px;text-align:center;--bc:var(--sun);box-shadow:0 -4px 0 var(--bc),0 4px 0 var(--bc),-4px 0 0 var(--bc),4px 0 0 var(--bc),10px 10px 0 rgba(0,0,0,.5)}
+    .alert-box.error{--bc:var(--coral)}.alert-box.success{--bc:#34d399}
+    .alert-title{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--sun);margin-bottom:14px}
+    .alert-msg{margin-bottom:18px;line-height:1.7}
+    .alert-actions{display:flex;gap:12px;justify-content:center}
+    #loadingBackdrop{display:none;position:fixed;inset:0;background:rgba(8,4,20,.8);z-index:3000;justify-content:center;align-items:center}
+    #loadingBackdrop.open{display:flex}
+    .loading-card{background:var(--panel);padding:26px 32px;text-align:center;box-shadow:0 0 0 4px var(--mint)}
+    .pixel-spinner{width:36px;height:36px;margin:0 auto 14px;background:var(--mint);animation:spin 1s steps(4) infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .card-admin-actions{display:none;gap:10px;margin-top:10px}
+    body.is-admin .card-admin-actions{display:flex}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
@@ -181,7 +101,7 @@
       <button id="adminLoginBtn" class="btn-tiny" onclick="openAdminLoginModal()">Admin</button>
     </div>
     <h1 class="logo-title">ARMI<br>production game</h1>
-    <p class="logo-sub">[ 16-BIT RGB GAMER & AI-CRAFTED INDIE GAMES ]</p>
+    <p class="logo-sub">เกมอินดี้ 16-bit ที่สร้างร่วมกับ AI</p>
   </header>
 
   <div class="container">
@@ -226,7 +146,7 @@
     </div>
 
     <div class="section-bar">
-      <h2 class="section-title">> GAME CATALOG</h2>
+      <h2 class="section-title">GAME CATALOG</h2>
     </div>
     <div id="gameGrid" class="game-grid"></div>
   </div>
@@ -405,7 +325,7 @@
     let payments = [];
     let adminPassword = "";
     let isAdmin = false;
-    let currentUser = JSON.parse(localStorage.getItem(USER_SESSION_KEY) || "null");
+    let currentUser = (() => { try { return JSON.parse(localStorage.getItem(USER_SESSION_KEY) || "null"); } catch (_) { return null; } })();
     let ownedGameIds = [];
     let myOrders = [];
     let adminOrders = [];
@@ -436,44 +356,51 @@
     }
     function finishPopup(r) { document.getElementById("alertBackdrop").classList.remove("open"); if (alertResolver) { const fn = alertResolver; alertResolver = null; fn(r); } }
 
-    // ดึงแคตตาล็อกด้วย JSONP แบบมี safety timeout ไม่ให้ค้าง
-    function fetchGamesJsonp(timeoutMs = 8000) {
-      return new Promise((resolve) => {
-        const cb = "armi_cb_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+    // JSONP + POST แบบมี fallback
+    function jsonp(query, ms = 15000) {
+      return new Promise(resolve => {
+        const cb = "armi_cb_" + Date.now() + Math.floor(Math.random() * 9999);
         const s = document.createElement("script");
         let done = false;
-        const cleanup = () => {
-          clearTimeout(timer);
-          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
-          if (s.parentNode) s.parentNode.removeChild(s);
-        };
-        const timer = setTimeout(() => { if (done) return; done = true; cleanup(); resolve(null); }, timeoutMs);
-        window[cb] = (data) => { if (done) return; done = true; cleanup(); resolve(data); };
-        s.onerror = () => { if (done) return; done = true; cleanup(); resolve(null); };
-        s.src = `${GAS_URL}?callback=${encodeURIComponent(cb)}&t=${Date.now()}`;
+        const end = v => { if (done) return; done = true; clearTimeout(t); delete window[cb]; s.remove(); resolve(v); };
+        const t = setTimeout(() => end(null), ms);
+        window[cb] = end; s.onerror = () => end(null);
+        s.src = `${GAS_URL}?callback=${cb}&${query}&t=${Date.now()}`;
         document.body.appendChild(s);
       });
     }
-
-    // ส่งคำสั่งเขียน/ตรวจสอบ (POST no-cors สำหรับบันทึก หรือลองอ่านผลถ้าทำได้)
+    const fetchGamesJsonp = ms => jsonp("action=list", ms);
     async function postAction(payload) {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const text = await res.text();
-      return JSON.parse(text);
+      try {
+        const res = await fetch(GAS_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        return JSON.parse(await res.text());
+      } catch (_) {
+        const r = await jsonp("action=rpc&payload=" + encodeURIComponent(encodeURIComponent(JSON.stringify(payload))), 20000);
+        if (!r) throw new Error("network");
+        return r;
+      }
+    }
+    function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function safeUrl(u) { u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u.replace(/"/g, "%22") : ""; }
+    const NO_COVER = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#1f1640"/><text x="80" y="56" fill="#5b46a8" font-size="12" text-anchor="middle" font-family="monospace">NO COVER</text></svg>');
+    let loadFailed = "", ownedLinks = {}, pendingOrderId = "";
+    async function loadAdminGames() { try { const r = await postAction({ action: "listGamesAdmin", password: adminPassword }); if (r.ok) games = r.games || games; } catch (_) {} }
+    async function refreshUserState() {
+      if (!currentUser) return;
+      try {
+        const r = await postAction({ action: "getUserState", userId: currentUser.userId, token: currentUser.token });
+        if (r.ok) { ownedGameIds = r.ownedGameIds || []; myOrders = r.orders || []; ownedLinks = r.ownedLinks || {}; renderGames(); }
+        else if (r.expired) userLogout();
+      } catch (_) {}
     }
 
-    function isPaidGame(price) {
+        function isPaidGame(price) {
       const p = String(price || "").trim().toLowerCase();
       return p !== "" && p !== "ฟรี" && p !== "free" && p !== "0";
     }
 
     function formatDriveImg(url) {
-      if (!url) return "";
+      url = safeUrl(url); if (!url) return "";
       const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       return m && m[1] ? `https://lh3.googleusercontent.com/d/${m[1]}` : url;
     }
@@ -503,51 +430,49 @@
       }
 
       if (showSpinner || !games.length) showLoading("กำลังดึงข้อมูลแคตตาล็อก...");
-      try {
-        const data = await fetchGamesJsonp(8000);
-        if (data && data.ok) {
-          games = data.games || [];
-          payments = data.payments || [];
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ games, payments }));
-          renderGames();
-          renderAdminPayments();
-          setStatus("ซิงก์กับ Google Sheet ล่าสุดแล้ว");
-        } else {
-          setStatus(games.length ? "เชื่อมต่อช้า — ใช้ข้อมูลแคชชั่วคราว" : "เชื่อมต่อชีตไม่ได้ (ตรวจ Deploy / Anyone)");
-          if (!games.length) {
-            await showPopup("ดึงข้อมูลจาก Apps Script ไม่สำเร็จครับ (เช็ก URL /exec และสิทธิ์ Anyone)", { title: "LOAD ERROR", type: "error" });
-          }
-        }
-      } finally {
-        hideLoading();
+      let data = await fetchGamesJsonp(15000);
+      if (!data) data = await fetchGamesJsonp(15000);
+      hideLoading();
+      if (data && data.ok) {
+        games = data.games || []; payments = data.payments || []; loadFailed = "";
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ games, payments })); } catch (_) {}
+        if (isAdmin) await loadAdminGames();
+        renderGames(); renderAdminPayments();
+        setStatus("ซิงก์กับ Google Sheet ล่าสุดแล้ว");
+      } else {
+        loadFailed = data ? (data.error || "สคริปต์ตอบกลับผิดปกติ") : "ไม่มีการตอบกลับจาก Apps Script";
+        setStatus(games.length ? "เชื่อมต่อไม่ได้ — แสดงข้อมูลแคช" : "เชื่อมต่อชีตไม่ได้");
+        renderGames();
       }
     }
 
     function renderGames() {
       const grid = document.getElementById("gameGrid");
       if (!games.length) {
-        grid.innerHTML = '<p style="color:#9e9eb3;">ยังไม่มีข้อมูลเกมในแคชหรือชีตครับ</p>';
+        grid.innerHTML = loadFailed
+          ? `<div class="err-box"><strong style="color:var(--coral)">ต่อ Google Sheet ไม่สำเร็จ</strong><br>สาเหตุ: ${esc(loadFailed)}<ol><li>Apps Script: Deploy &gt; Manage deployments &gt; Web app &gt; Who has access = <b>Anyone</b></li><li>แก้ Code.gs แล้วต้องกด Edit &gt; Version: New version &gt; Deploy ทุกครั้ง</li><li>GAS_URL ต้องลงท้าย /exec และเป็นของ deployment ล่าสุด</li></ol><button class="btn-pixel" onclick="fetchCatalog(true)">ลองใหม่</button><a class="btn-pixel secondary" href="${GAS_URL}" target="_blank" rel="noopener">เปิด URL ทดสอบ</a></div>`
+          : '<p style="color:var(--muted);">ยังไม่มีเกมในแคตตาล็อกครับ</p>';
         return;
       }
       grid.innerHTML = games.map(g => {
         const badge = getStatusBadge(g.status);
-        const cover = formatDriveImg(g.cover) || "https://via.placeholder.com/800x480/14141c/ff2a3c?text=NO+COVER";
+        const cover = formatDriveImg(g.cover) || NO_COVER;
         const paid = isPaidGame(g.price);
         const owned = ownedGameIds.includes(g.id);
         return `
           <div class="game-card" onclick="openDetailModal('${g.id}')">
             <div class="card-cover-wrap">
-              <img src="${cover}" alt="${g.name}" loading="lazy">
+              <img src="${cover}" alt="${esc(g.name)}" loading="lazy" onerror="this.onerror=null;this.src=NO_COVER">
               <span class="status-badge ${badge.cls}">${badge.text}</span>
             </div>
             <div class="card-body">
               <div>
-                <div class="card-title">${g.name}</div>
-                <div class="card-version">${g.version || "v1.0"} • ${(g.platforms || []).join(" / ") || "-"}</div>
+                <div class="card-title">${esc(g.name)}</div>
+                <div class="card-version">${esc(g.version || "v1.0")} • ${(g.platforms || []).join(" / ") || "-"}</div>
               </div>
               <div>
                 <div class="card-footer">
-                  <span class="price-tag">${g.price || "ฟรี"}</span>
+                  <span class="price-tag">${esc(g.price || "ฟรี")}</span>
                   <span class="owned-tag">${paid ? (owned ? "เป็นเจ้าของแล้ว" : "ต้องสั่งซื้อ") : "เล่น/โหลดฟรี"}</span>
                 </div>
                 <div class="card-admin-actions" onclick="event.stopPropagation()">
@@ -565,35 +490,36 @@
       const g = games.find(x => x.id === id);
       if (!g) return;
       const badge = getStatusBadge(g.status);
-      const cover = formatDriveImg(g.cover) || "https://via.placeholder.com/800x480/14141c/ff2a3c?text=NO+COVER";
+      const cover = formatDriveImg(g.cover) || NO_COVER;
       const gpHtml = (g.gameplays || []).map(formatDriveImg).filter(Boolean)
         .map((src, i) => `<img src="${src}" alt="GP ${i+1}" onclick="document.getElementById('detailMainImg').src='${src}'">`).join("");
 
       const paid = isPaidGame(g.price);
       const owned = ownedGameIds.includes(g.id);
+      const link = safeUrl(ownedLinks[g.id] || g.link);
       let actionHtml = "";
       if (!paid) {
-        actionHtml = g.link ? `<a href="${g.link}" target="_blank" class="btn-pixel green">ดาวน์โหลด / เล่นฟรี</a>` : "";
+        actionHtml = link ? `<a href="${link}" target="_blank" rel="noopener" class="btn-pixel green">ดาวน์โหลด / เล่นฟรี</a>` : "";
       } else if (owned) {
-        actionHtml = g.link
-          ? `<a href="${g.link}" target="_blank" class="btn-pixel green">เป็นเจ้าของแล้ว • ดาวน์โหลดเกม</a>`
+        actionHtml = link
+          ? `<a href="${link}" target="_blank" rel="noopener" class="btn-pixel green">เป็นเจ้าของแล้ว • ดาวน์โหลดเกม</a>`
           : `<span class="btn-pixel green">เป็นเจ้าของแล้ว (กำลังเตรียมลิงก์)</span>`;
       } else {
-        actionHtml = `<button class="btn-pixel gold" onclick="openBuyModal('${g.id}')">กดสั่งซื้อ (${g.price})</button>`;
+        actionHtml = `<button class="btn-pixel gold" onclick="openBuyModal('${g.id}')">กดสั่งซื้อ (${esc(g.price)})</button>`;
       }
 
       document.getElementById("detailContent").innerHTML = `
-        <div class="modal-title">${g.name} <span style="font-size:11px;color:#9e9eb3;">${g.version || ""}</span></div>
+        <div class="modal-title">${esc(g.name)} <span style="font-size:11px;color:#9e9eb3;">${esc(g.version || "")}</span></div>
         <img id="detailMainImg" class="detail-main-cover" src="${cover}">
         ${gpHtml ? `<div class="gameplay-grid">${gpHtml}</div>` : ""}
         <div class="spec-grid">
           <div class="spec-item"><small style="color:#9e9eb3;">สถานะ</small><br>${badge.text}</div>
-          <div class="spec-item"><small style="color:#9e9eb3;">ราคา</small><br><strong style="color:#ffd166;">${g.price || "ฟรี"}</strong></div>
+          <div class="spec-item"><small style="color:#9e9eb3;">ราคา</small><br><strong style="color:#ffd166;">${esc(g.price || "ฟรี")}</strong></div>
           <div class="spec-item"><small style="color:#9e9eb3;">แพลตฟอร์ม</small><br>${(g.platforms || []).join(", ") || "-"}</div>
           <div class="spec-item"><small style="color:#9e9eb3;">สูตร AI</small><br>${formatAiSummary(g)}</div>
         </div>
-        <p style="line-height:1.7;margin-bottom:10px;">${(g.desc || "-").replace(/\n/g, "<br>")}</p>
-        ${g.risk ? `<p style="color:#ff8a95;font-size:13px;margin-bottom:12px;">ความเสี่ยง: ${g.risk}</p>` : ""}
+        <p style="line-height:1.7;margin-bottom:10px;">${esc(g.desc || "-").replace(/\n/g, "<br>")}</p>
+        ${g.risk ? `<p style="color:#ff8a95;font-size:13px;margin-bottom:12px;">ความเสี่ยง: ${esc(g.risk)}</p>` : ""}
         <div style="margin-top:14px;">${actionHtml}</div>
       `;
       openModal("detailModal");
@@ -625,19 +551,19 @@
       try {
         const res = await postAction({ action, username, password });
         if (!res.ok) return showPopup(res.error, { title: "AUTH ERROR", type: "error" });
-        currentUser = res.user;
+        currentUser = { ...res.user, token: res.token }; ownedLinks = res.ownedLinks || {};
         ownedGameIds = res.ownedGameIds || [];
         myOrders = res.orders || [];
         localStorage.setItem(USER_SESSION_KEY, JSON.stringify(currentUser));
         updateUserUI(); renderGames(); closeModal("userAuthModal");
-        await showPopup(`ยินดีต้อนรับ @${currentUser.username}`, { title: "SUCCESS", type: "success" });
+        await showPopup(`ยินดีต้อนรับ @${esc(currentUser.username)}`, { title: "SUCCESS", type: "success" });
       } catch (_) {
         showPopup("เชื่อมต่อไม่ได้ครับ (เช็ก doPost ใน Apps Script)", { title: "ERROR", type: "error" });
       } finally { hideLoading(); }
     }
 
     function userLogout() {
-      currentUser = null; ownedGameIds = []; myOrders = [];
+      currentUser = null; ownedGameIds = []; myOrders = []; ownedLinks = {};
       localStorage.removeItem(USER_SESSION_KEY);
       updateUserUI(); renderGames(); closeModal("userAuthModal");
     }
@@ -645,7 +571,7 @@
     function openMyOrdersModal() {
       const rows = myOrders.map(o => `
         <tr>
-          <td>${o.gameName}</td><td>${o.price || "-"}</td>
+          <td>${esc(o.gameName)}</td><td>${esc(o.price || "-")}</td>
           <td>${o.status === "approved" ? '<strong style="color:#06d6a0;">ปลดล็อคแล้ว</strong>' : o.status === "rejected" ? '<span style="color:#ff6b78;">ไม่ผ่าน</span>' : '<span style="color:#ffd166;">รอตรวจสลิป</span>'}</td>
         </tr>`).join("") || '<tr><td colspan="3">ยังไม่มีรายการสั่งซื้อ</td></tr>';
       document.getElementById("myOrdersContent").innerHTML = `<table class="admin-table"><thead><tr><th>เกม</th><th>ราคา</th><th>สถานะ</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -661,12 +587,12 @@
       const g = games.find(x => x.id === gameId);
       if (!g) return;
       closeModal("detailModal");
-      document.getElementById("buyGameId").value = g.id;
-      document.getElementById("buyGameSummary").innerHTML = `เกม: <strong>${g.name}</strong> • ราคา: <strong>${g.price}</strong> • ผู้ซื้อ: <strong>@${currentUser.username}</strong>`;
+      document.getElementById("buyGameId").value = g.id; pendingOrderId = "ord-" + Date.now() + Math.random().toString(36).slice(2, 6);
+      document.getElementById("buyGameSummary").innerHTML = `เกม: <strong>${esc(g.name)}</strong> • ราคา: <strong>${esc(g.price)}</strong> • ผู้ซื้อ: <strong>@${esc(currentUser.username)}</strong>`;
       document.getElementById("buyPaymentMethods").innerHTML = payments.map(p => `
         <div class="payment-card">
-          <strong>${p.label}</strong> — ${p.bankName || ""} <code>${p.accountNo}</code> (${p.accountName})
-          ${p.note ? `<div style="font-size:12px;color:#9e9eb3;">${p.note}</div>` : ""}
+          <strong>${esc(p.label)}</strong> — ${esc(p.bankName || "")} <code>${esc(p.accountNo)}</code> (${esc(p.accountName)})
+          ${p.note ? `<div style="font-size:12px;color:#9e9eb3;">${esc(p.note)}</div>` : ""}
           ${p.qrUrl ? `<img src="${formatDriveImg(p.qrUrl)}" alt="QR">` : ""}
         </div>
       `).join("") || '<p style="margin-bottom:10px;color:#9e9eb3;">ยังไม่ได้ตั้งค่า QR / เลขบัญชีในระบบแอดมิน</p>';
@@ -680,13 +606,13 @@
       showLoading("กำลังส่งคำสั่งซื้อและสลิป...");
       try {
         const res = await postAction({
-          action: "submitOrder", userId: currentUser.userId, username: currentUser.username,
+          action: "submitOrder", token: currentUser.token, orderId: pendingOrderId, userId: currentUser.userId, username: currentUser.username,
           gameId: document.getElementById("buyGameId").value,
           slipUrl: document.getElementById("buySlipUrl").value.trim(),
           note: document.getElementById("buyNote").value.trim()
         });
         if (!res.ok) return showPopup(res.error, { title: "FAILED", type: "error" });
-        closeModal("buyModal");
+        closeModal("buyModal"); await refreshUserState();
         await showPopup("ส่งสลิปเรียบร้อยครับ รอแอดมินตรวจสอบและปลดล็อคในบัญชี", { title: "SENT", type: "success" });
       } catch (_) { showPopup("ส่งคำสั่งซื้อไม่สำเร็จครับ", { title: "ERROR", type: "error" }); }
       finally { hideLoading(); }
@@ -706,7 +632,7 @@
           document.getElementById("adminLoginBtn").textContent = "Admin ON";
           document.getElementById("adminLoginBtn").classList.add("active");
           closeModal("adminLoginModal");
-          await loadAdminOrders();
+          await loadAdminOrders(); await loadAdminGames(); renderGames();
         } else { showPopup("รหัสผ่านไม่ถูกต้องครับ", { title: "AUTH FAILED", type: "error" }); }
       } catch (_) { showPopup("ตรวจสอบไม่ได้ครับ", { title: "ERROR", type: "error" }); }
       finally { hideLoading(); }
@@ -718,6 +644,7 @@
       document.getElementById("adminPanel").classList.remove("show");
       document.getElementById("adminLoginBtn").textContent = "Admin";
       document.getElementById("adminLoginBtn").classList.remove("active");
+      fetchCatalog(false);
     }
 
     function switchAdminTab(tab) {
@@ -735,10 +662,10 @@
       adminOrders = res.orders || [];
       document.getElementById("adminOrdersBody").innerHTML = adminOrders.map(o => `
         <tr>
-          <td>@${o.username}<br><small style="color:#9e9eb3;">${o.userId}</small></td>
-          <td>${o.gameName}</td><td>${o.price || "-"}</td>
-          <td><a href="${o.slipUrl}" target="_blank" style="color:#00f5d4;">ดูสลิป</a></td>
-          <td>${o.status}</td>
+          <td>@${esc(o.username)}<br><small style="color:#9e9eb3;">${esc(o.userId)}</small></td>
+          <td>${esc(o.gameName)}</td><td>${esc(o.price || "-")}</td>
+          <td><a href="${esc(safeUrl(o.slipUrl))}" rel="noopener" target="_blank" style="color:#00f5d4;">ดูสลิป</a></td>
+          <td>${{ approved: "ปลดล็อคแล้ว", rejected: "ไม่ผ่าน", pending: "รอตรวจ" }[o.status] || esc(o.status)}</td>
           <td>
             <button class="btn-tiny" style="color:#06d6a0;" onclick="setOrderStatus('${o.orderId}','approved')">ปลดล็อค</button>
             <button class="btn-tiny" style="color:#ff6b78;" onclick="setOrderStatus('${o.orderId}','rejected')">ปฏิเสธ</button>
@@ -760,7 +687,7 @@
       if (!el) return;
       el.innerHTML = payments.map(p => `
         <div class="payment-card">
-          <strong>${p.label}</strong> • ${p.bankName} ${p.accountNo} (${p.accountName})
+          <strong>${esc(p.label)}</strong> • ${esc(p.bankName)} ${esc(p.accountNo)} (${esc(p.accountName)})
           <div style="margin-top:8px;display:flex;gap:6px;">
             <button class="btn-tiny" onclick="openPaymentFormModal('${p.id}')">แก้ไข</button>
             <button class="btn-tiny" style="color:#ff6b78;" onclick="deletePayment('${p.id}')">ลบ</button>
@@ -863,6 +790,7 @@
 
     updateUserUI();
     fetchCatalog(false);
+    refreshUserState();
   </script>
 </body>
 </html>
